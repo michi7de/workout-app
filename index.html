@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <title>Workout Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 100px; max-width: 500px; margin: 0 auto; }
+    
+    /* ヘッダー・タブ */
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.02em; }
+    .tabs { display: flex; gap: 8px; background: var(--card); padding: 4px; border-radius: 10px; margin-bottom: 16px; }
+    .tab { flex: 1; text-align: center; padding: 8px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; color: var(--muted); transition: 0.2s; }
+    .tab.active { background: var(--accent); color: #0f172a; }
+
+    /* タイマーバー */
+    .timer-card {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.15);
+    }
+    .timer-display { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
+    .timer-display.finished { color: var(--success); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.5; } }
+    .timer-controls { display: flex; gap: 6px; }
+    .btn-sm { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .btn-sm:active { transform: scale(0.95); }
+
+    /* カード共通 */
+    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; border: 1px solid var(--border); }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    select, input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 12px; border-radius: 10px; font-size: 1rem; font-weight: 600; outline: none;
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+
+    /* 前回記録ボックス */
+    .prev-record {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin: 12px 0;
+      font-size: 0.85rem;
+    }
+    .prev-record span { color: var(--accent); font-weight: 700; }
+
+    /* 数値入力ステッパー */
+    .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .stepper { display: flex; align-items: center; gap: 4px; }
+    .stepper button {
+      width: 42px; height: 46px; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); font-size: 1.2rem; font-weight: bold; border-radius: 10px; cursor: pointer;
+    }
+    .stepper input { text-align: center; padding: 12px 4px; }
+
+    /* メインボタン */
+    .btn-primary {
+      width: 100%; background: var(--success); color: #052e16; border: none;
+      padding: 14px; border-radius: 12px; font-size: 1.05rem; font-weight: 800;
+      cursor: pointer; margin-top: 8px; transition: 0.15s;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* 履歴リスト */
+    .log-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .log-item:last-child { border-bottom: none; }
+    .log-meta { font-size: 0.75rem; color: var(--muted); }
+    .btn-del { background: none; border: none; color: var(--danger); font-size: 0.85rem; padding: 4px 8px; cursor: pointer; }
+
+    .hidden { display: none; }
+    .rm-badge { font-size: 0.8rem; color: var(--muted); text-align: right; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>💪 Workout Log</h1>
+    <span id="todayDate" style="font-size: 0.85rem; color: var(--muted);"></span>
+  </header>
+
+  <!-- レストタイマー -->
+  <div class="timer-card">
+    <div>
+      <div style="font-size: 0.75rem; color: var(--muted); font-weight: 600;">REST TIMER</div>
+      <div id="timerDisplay" class="timer-display">01:30</div>
+    </div>
+    <div class="timer-controls">
+      <button class="btn-sm" onclick="startTimer(60)">60s</button>
+      <button class="btn-sm" onclick="startTimer(90)">90s</button>
+      <button class="btn-sm" onclick="startTimer(120)">120s</button>
+      <button class="btn-sm" onclick="stopTimer()" style="color: var(--danger);">停止</button>
+    </div>
+  </div>
+
+  <!-- タブ切り替え -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('record')">記録する</div>
+    <div class="tab" onclick="switchTab('history')">履歴・種目管理</div>
+  </div>
+
+  <!-- 記録タブ -->
+  <div id="tab-record">
+    <div class="card">
+      <label>種目を選択</label>
+      <select id="exerciseSelect" onchange="onExerciseChange()"></select>
+
+      <div id="prevRecordBox" class="prev-record">前回の記録: なし</div>
+
+      <div class="input-grid">
+        <div>
+          <label>重量 (kg)</label>
+          <div class="stepper">
+            <button onclick="adjustVal('weightInput', -2.5)">-</button>
+            <input type="number" id="weightInput" step="0.5" value="60" oninput="update1RM()">
+            <button onclick="adjustVal('weightInput', 2.5)">+</button>
+          </div>
+        </div>
+        <div>
+          <label>回数 (reps)</label>
+          <div class="stepper">
+            <button onclick="adjustVal('repsInput', -1)">-</button>
+            <input type="number" id="repsInput" value="10" oninput="update1RM()">
+            <button onclick="adjustVal('repsInput', 1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="rm-badge">推定1RM: <strong id="oneRmText" style="color: var(--text);">75.0</strong> kg</div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+        <label style="margin:0;">完了後の自動タイマー</label>
+        <select id="autoRestSec" style="width: auto; padding: 6px 10px; font-size: 0.85rem;">
+          <option value="60">60秒</option>
+          <option value="90" selected>90秒</option>
+          <option value="120">120秒</option>
+          <option value="180">180秒</option>
+          <option value="0">なし</option>
+        </select>
+      </div>
+
+      <button class="btn-primary" onclick="logSet()">セット完了＆タイマー開始</button>
+    </div>
+
+    <!-- 本日のセット一覧 -->
+    <div class="card">
+      <label>本日のワークアウト</label>
+      <div id="todayLogs"></div>
+    </div>
+  </div>
+
+  <!-- 履歴・種目管理タブ -->
+  <div id="tab-history" class="hidden">
+    <div class="card">
+      <label>新しい種目を追加</label>
+      <div style="display: flex; gap: 8px;">
+        <input type="text" id="newExerciseName" placeholder="例: ケーブルフライ">
+        <button class="btn-sm" style="background: var(--accent); color: #0f172a; padding: 0 16px;" onclick="addExercise()">追加</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>過去の全履歴（最新30件）</label>
+      <div id="allLogs"></div>
+    </div>
+
+    <div class="card">
+      <label>データバックアップ（JSON）</label>
+      <div style="display: flex; gap: 8px; margin-top: 8px;">
+        <button class="btn-sm" style="flex:1;" onclick="exportData()">データをコピー</button>
+        <button class="btn-sm" style="flex:1;" onclick="importData()">データを復元</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 初期種目リスト
+    const DEFAULT_EXERCISES = [
+      "ベンチプレス", "インクラインダンベルプレス", "ペックフライ",
+      "ラットプルダウン", "シーテッドローイング", "チンニング",
+      "ショルダープレス", "サイドレイズ",
+      "スクワット", "レッグプレス", "レッグエクステンション",
+      "バーベルカール", "トライセプスプレスダウン"
+    ];
+
+    let exercises = JSON.parse(localStorage.getItem('wt_exercises')) || DEFAULT_EXERCISES;
+    let logs = JSON.parse(localStorage.getItem('wt_logs')) || [];
+    let timerInterval = null;
+    let remainingSeconds = 90;
+
+    // 初期化
+    window.onload = () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+      const now = new Date();
+      document.getElementById('todayDate').textContent = `${now.getMonth()+1}/${now.getDate()} (${['日','月','火','水','木','金','土'][now.getDay()]})`;
+      renderExercises();
+      onExerciseChange();
+      renderLogs();
+    };
+
+    function saveState() {
+      localStorage.setItem('wt_exercises', JSON.stringify(exercises));
+      localStorage.setItem('wt_logs', JSON.stringify(logs));
+    }
+
+    function renderExercises() {
+      const select = document.getElementById('exerciseSelect');
+      const current = select.value;
+      select.innerHTML = exercises.map(ex => `<option value="${ex}">${ex}</option>`).join('');
+      if (exercises.includes(current)) select.value = current;
+    }
+
+    function onExerciseChange() {
+      const ex = document.getElementById('exerciseSelect').value;
+      const todayStr = new Date().toISOString().split('T')[0];
+      
+      // 今日より前の最新記録を取得
+      const prevLogs = logs.filter(l => l.exercise === ex && l.date !== todayStr);
+      const box = document.getElementById('prevRecordBox');
+      
+      if (prevLogs.length > 0) {
+        const lastDate = prevLogs[0].date;
+        const lastSession = prevLogs.filter(l => l.date === lastDate).reverse();
+        const summary = lastSession.map(s => `${s.weight}kg×${s.reps}`).join(' / ');
+        box.innerHTML = `前回 (${lastDate.slice(5)}): <span>${summary}</span>`;
+        
+        // 入力欄に前回の1セット目を自動セット
+        document.getElementById('weightInput').value = lastSession[0].weight;
+        document.getElementById('repsInput').value = lastSession[0].reps;
+      } else {
+        // 今日の記録があればそれを参照
+        const todayExLogs = logs.filter(l => l.exercise === ex && l.date === todayStr);
+        if (todayExLogs.length > 0) {
+          box.innerHTML = `前回記録なし（本日 <span>${todayExLogs.length}セット</span> 完了）`;
+        } else {
+          box.innerHTML = `前回の記録: なし（初回）`;
+        }
+      }
+      update1RM();
+    }
+
+    function adjustVal(id, delta) {
+      const el = document.getElementById(id);
+      const val = Math.max(0, (parseFloat(el.value) || 0) + delta);
+      el.value = val;
+      update1RM();
+    }
+
+    function update1RM() {
+      const w = parseFloat(document.getElementById('weightInput').value) || 0;
+      const r = parseInt(document.getElementById('repsInput').value) || 0;
+      const rm = r === 1 ? w : w * (1 + r / 40);
+      document.getElementById('oneRmText').textContent = rm.toFixed(1);
+    }
+
+    function logSet() {
+      const exercise = document.getElementById('exerciseSelect').value;
+      const weight = parseFloat(document.getElementById('weightInput').value) || 0;
+      const reps = parseInt(document.getElementById('repsInput').value) || 0;
+      const todayStr = new Date().toISOString().split('T')[0];
+      const timeStr = new Date().toTimeString().slice(0, 5);
+
+      logs.unshift({
+        id: Date.now(),
+        date: todayStr,
+        time: timeStr,
+        exercise,
+        weight,
+        reps
+      });
+      saveState();
+      renderLogs();
+
+      // 自動タイマー開始
+      const restSec = parseInt(document.getElementById('autoRestSec').value);
+      if (restSec > 0) {
+        startTimer(restSec);
+      }
+    }
+
+    function deleteLog(id) {
+      logs = logs.filter(l => l.id !== id);
+      saveState();
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      const todayList = logs.filter(l => l.date === todayStr);
+      
+      // 種目ごとのセット番号を付与
+      const setCounters = {};
+      [...todayList].reverse().forEach(l => {
+        setCounters[l.exercise] = (setCounters[l.exercise] || 0) + 1;
+        l.setNum = setCounters[l.exercise];
+      });
+
+      const todayContainer = document.getElementById('todayLogs');
+      todayContainer.innerHTML = todayList.length === 0
+        ? '<div style="color:var(--muted); font-size:0.85rem; padding:8px 0;">まだ記録がありません</div>'
+        : todayList.map(l => `
+          <div class="log-item">
+            <div>
+              <div style="font-weight:700; font-size:0.95rem;">${l.exercise} <span style="color:var(--accent); font-size:0.8rem;">#${l.setNum}</span></div>
+              <div class="log-meta">${l.time} 記録</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-weight:800; font-size:1.05rem;">${l.weight}kg × ${l.reps}</span>
+              <button class="btn-del" onclick="deleteLog(${l.id})">✕</button>
+            </div>
+          </div>
+        `).join('');
+
+      // 全履歴
+      const allContainer = document.getElementById('allLogs');
+      allContainer.innerHTML = logs.slice(0, 30).map(l => `
+        <div class="log-item">
+          <div>
+            <div style="font-weight:600; font-size:0.9rem;">${l.exercise}</div>
+            <div class="log-meta">${l.date} ${l.time}</div>
+          </div>
+          <div style="font-weight:700;">${l.weight}kg × ${l.reps}</div>
+        </div>
+      `).join('');
+    }
+
+    // タイマー制御
+    function startTimer(sec) {
+      stopTimer();
+      remainingSeconds = sec;
+      const display = document.getElementById('timerDisplay');
+      display.classList.remove('finished');
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+          stopTimer();
+          display.textContent = "00:00";
+          display.classList.add('finished');
+          if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+          playBeep();
+        } else {
+          updateTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = null;
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+      const s = String(remainingSeconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+
+    // 完了通知音（Web Audio APIで外部音声ファイル不要）
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function addExercise() {
+      const input = document.getElementById('newExerciseName');
+      const name = input.value.trim();
+      if (name && !exercises.includes(name)) {
+        exercises.unshift(name);
+        saveState();
+        renderExercises();
+        input.value = '';
+        alert(`「${name}」を追加しました`);
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach((el, idx) => {
+        el.classList.toggle('active', (tab === 'record' && idx === 0) || (tab === 'history' && idx === 1));
+      });
+      document.getElementById('tab-record').classList.toggle('hidden', tab !== 'record');
+      document.getElementById('tab-history').classList.toggle('hidden', tab !== 'history');
+    }
+
+    function exportData() {
+      const data = JSON.stringify({ exercises, logs });
+      navigator.clipboard.writeText(data).then(() => alert('バックアップデータをクリップボードにコピーしました'));
+    }
+
+    function importData() {
+      const raw = prompt('コピーしたバックアップデータを貼り付けてください');
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed.exercises && parsed.logs) {
+          exercises = parsed.exercises;
+          logs = parsed.logs;
+          saveState();
+          renderExercises();
+          renderLogs();
+          alert('データを復元しました');
+        }
+      } catch (e) {
+        alert('データ形式が正しくありません');
+      }
+    }
+  </script>
+</body>
+</html>
