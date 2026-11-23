@@ -22,11 +22,12 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 100px; max-width: 500px; margin: 0 auto; }
     
-    /* ヘッダー・タブ */
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.02em; }
-    .tabs { display: flex; gap: 8px; background: var(--card); padding: 4px; border-radius: 10px; margin-bottom: 16px; }
-    .tab { flex: 1; text-align: center; padding: 8px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer; color: var(--muted); transition: 0.2s; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.02em; }
+
+    /* メインタブ */
+    .tabs { display: flex; gap: 6px; background: var(--card); padding: 4px; border-radius: 10px; margin-bottom: 14px; }
+    .tab { flex: 1; text-align: center; padding: 8px 4px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; color: var(--muted); transition: 0.2s; }
     .tab.active { background: var(--accent); color: #0f172a; }
 
     /* タイマーバー */
@@ -34,68 +35,93 @@
       background: linear-gradient(135deg, #1e293b, #0f172a);
       border: 1px solid var(--accent);
       border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       box-shadow: 0 4px 12px rgba(56, 189, 248, 0.15);
     }
-    .timer-display { font-size: 2.2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
+    .timer-display { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
     .timer-display.finished { color: var(--success); animation: pulse 1s infinite; }
     @keyframes pulse { 50% { opacity: 0.5; } }
-    .timer-controls { display: flex; gap: 6px; }
-    .btn-sm { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .timer-controls { display: flex; gap: 5px; }
+    .btn-sm { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
     .btn-sm:active { transform: scale(0.95); }
 
     /* カード共通 */
-    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 16px; border: 1px solid var(--border); }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 14px; border: 1px solid var(--border); }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     select, input {
       width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
-      padding: 12px; border-radius: 10px; font-size: 1rem; font-weight: 600; outline: none;
+      padding: 11px; border-radius: 10px; font-size: 0.95rem; font-weight: 600; outline: none;
     }
     select:focus, input:focus { border-color: var(--accent); }
+
+    /* 部位フィルターピル */
+    .part-pills { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+    .part-pill {
+      flex: 1; text-align: center; padding: 6px 4px; border-radius: 8px; font-size: 0.8rem; font-weight: 700;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted); cursor: pointer; white-space: nowrap;
+    }
+    .part-pill.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent); }
+
+    /* 部位バッジ */
+    .badge {
+      display: inline-block; padding: 2px 6px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; margin-right: 4px;
+      background: rgba(56, 189, 248, 0.15); color: var(--accent);
+    }
 
     /* 前回記録ボックス */
     .prev-record {
       background: rgba(56, 189, 248, 0.08);
       border-left: 3px solid var(--accent);
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 6px;
-      margin: 12px 0;
-      font-size: 0.85rem;
+      margin: 10px 0;
+      font-size: 0.83rem;
     }
     .prev-record span { color: var(--accent); font-weight: 700; }
 
     /* 数値入力ステッパー */
-    .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .stepper { display: flex; align-items: center; gap: 4px; }
     .stepper button {
-      width: 42px; height: 46px; background: var(--bg); border: 1px solid var(--border);
+      width: 40px; height: 44px; background: var(--bg); border: 1px solid var(--border);
       color: var(--text); font-size: 1.2rem; font-weight: bold; border-radius: 10px; cursor: pointer;
     }
-    .stepper input { text-align: center; padding: 12px 4px; }
+    .stepper input { text-align: center; padding: 10px 4px; }
 
     /* メインボタン */
     .btn-primary {
       width: 100%; background: var(--success); color: #052e16; border: none;
-      padding: 14px; border-radius: 12px; font-size: 1.05rem; font-weight: 800;
-      cursor: pointer; margin-top: 8px; transition: 0.15s;
+      padding: 13px; border-radius: 12px; font-size: 1rem; font-weight: 800;
+      cursor: pointer; margin-top: 6px; transition: 0.15s;
     }
     .btn-primary:active { transform: scale(0.98); }
 
-    /* 履歴リスト */
+    /* リスト項目 */
     .log-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid var(--border);
+      padding: 9px 0; border-bottom: 1px solid var(--border);
     }
     .log-item:last-child { border-bottom: none; }
-    .log-meta { font-size: 0.75rem; color: var(--muted); }
+    .log-meta { font-size: 0.74rem; color: var(--muted); }
     .btn-del { background: none; border: none; color: var(--danger); font-size: 0.85rem; padding: 4px 8px; cursor: pointer; }
 
+    /* ルーティンビルダー用 */
+    .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 4px;
+    }
+    .chip.selected { background: rgba(34, 197, 94, 0.18); border-color: var(--success); color: var(--success); font-weight: 700; }
+    .routine-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .routine-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .routine-title { font-weight: 700; font-size: 0.95rem; color: var(--accent); }
+
     .hidden { display: none; }
-    .rm-badge { font-size: 0.8rem; color: var(--muted); text-align: right; margin-bottom: 8px; }
+    .rm-badge { font-size: 0.78rem; color: var(--muted); text-align: right; margin-bottom: 8px; }
   </style>
 </head>
 <body>
@@ -108,7 +134,7 @@
   <!-- レストタイマー -->
   <div class="timer-card">
     <div>
-      <div style="font-size: 0.75rem; color: var(--muted); font-weight: 600;">REST TIMER</div>
+      <div style="font-size: 0.72rem; color: var(--muted); font-weight: 600;">REST TIMER</div>
       <div id="timerDisplay" class="timer-display">01:30</div>
     </div>
     <div class="timer-controls">
@@ -119,15 +145,38 @@
     </div>
   </div>
 
-  <!-- タブ切り替え -->
+  <!-- メインタブ -->
   <div class="tabs">
     <div class="tab active" onclick="switchTab('record')">記録する</div>
-    <div class="tab" onclick="switchTab('history')">履歴・種目管理</div>
+    <div class="tab" onclick="switchTab('routines')">ルーティン</div>
+    <div class="tab" onclick="switchTab('history')">履歴・種目</div>
   </div>
 
-  <!-- 記録タブ -->
+  <!-- ==================== 1. 記録タブ ==================== -->
   <div id="tab-record">
     <div class="card">
+      <!-- ルーティン呼び出し -->
+      <div style="margin-bottom: 10px;">
+        <label>ルーティンから選ぶ（任意）</label>
+        <div style="display: flex; gap: 6px;">
+          <select id="activeRoutineSelect" onchange="onRoutineSelect()"></select>
+          <button id="nextExBtn" class="btn-sm hidden" style="white-space: nowrap; border-color: var(--accent); color: var(--accent);" onclick="nextRoutineExercise()">次の種目 ➔</button>
+        </div>
+      </div>
+
+      <!-- 部位フィルター（ルーティン未選択時に有効） -->
+      <div id="partFilterSection">
+        <label>部位で絞り込み</label>
+        <div class="part-pills" id="recordPartPills">
+          <div class="part-pill active" onclick="setRecordPartFilter('すべて')">すべて</div>
+          <div class="part-pill" onclick="setRecordPartFilter('胸')">胸</div>
+          <div class="part-pill" onclick="setRecordPartFilter('背中')">背中</div>
+          <div class="part-pill" onclick="setRecordPartFilter('肩')">肩</div>
+          <div class="part-pill" onclick="setRecordPartFilter('脚')">脚</div>
+          <div class="part-pill" onclick="setRecordPartFilter('腕')">腕</div>
+        </div>
+      </div>
+
       <label>種目を選択</label>
       <select id="exerciseSelect" onchange="onExerciseChange()"></select>
 
@@ -175,14 +224,66 @@
     </div>
   </div>
 
-  <!-- 履歴・種目管理タブ -->
+  <!-- ==================== 2. ルーティン作成・管理タブ ==================== -->
+  <div id="tab-routines" class="hidden">
+    <div class="card">
+      <label id="routineFormTitle">新しいルーティンを作成</label>
+      <input type="text" id="routineNameInput" placeholder="例: A: 胸・肩の日 / B: 背中・腕の日" style="margin-bottom: 10px;">
+      
+      <label>種目を選んで追加（タップで選択/解除）</label>
+      <div class="part-pills" id="builderPartPills">
+        <div class="part-pill active" onclick="setBuilderPartFilter('胸')">胸</div>
+        <div class="part-pill" onclick="setBuilderPartFilter('背中')">背中</div>
+        <div class="part-pill" onclick="setBuilderPartFilter('肩')">肩</div>
+        <div class="part-pill" onclick="setBuilderPartFilter('脚')">脚</div>
+        <div class="part-pill" onclick="setBuilderPartFilter('腕')">腕</div>
+      </div>
+      <div id="builderExerciseChips" class="chip-list" style="margin-bottom: 12px;"></div>
+
+      <div style="background: var(--bg); padding: 10px; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border);">
+        <div style="font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600;">選択中のメニュー順番（タップで削除）</div>
+        <div id="selectedRoutineOrder" style="font-size: 0.85rem; color: var(--text);">未選択</div>
+      </div>
+
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-primary" style="margin-top:0;" onclick="saveRoutine()">ルーティンを保存</button>
+        <button id="cancelEditRoutineBtn" class="btn-sm hidden" onclick="resetRoutineForm()">キャンセル</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>保存済みルーティン一覧</label>
+      <div id="savedRoutinesList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. 履歴・種目管理タブ ==================== -->
   <div id="tab-history" class="hidden">
     <div class="card">
-      <label>新しい種目を追加</label>
-      <div style="display: flex; gap: 8px;">
-        <input type="text" id="newExerciseName" placeholder="例: ケーブルフライ">
-        <button class="btn-sm" style="background: var(--accent); color: #0f172a; padding: 0 16px;" onclick="addExercise()">追加</button>
+      <label>オリジナル種目を追加</label>
+      <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+        <select id="newExercisePart" style="width: 95px; flex-shrink: 0;">
+          <option value="胸">胸</option>
+          <option value="背中">背中</option>
+          <option value="肩">肩</option>
+          <option value="脚">脚</option>
+          <option value="腕">腕</option>
+        </select>
+        <input type="text" id="newExerciseName" placeholder="種目名を入力">
       </div>
+      <button class="btn-sm" style="width: 100%; background: var(--accent); color: #0f172a; padding: 10px; font-size: 0.9rem;" onclick="addExercise()">種目を追加する</button>
+    </div>
+
+    <div class="card">
+      <label>登録済み種目一覧（部位別確認・削除）</label>
+      <div class="part-pills" id="managePartPills">
+        <div class="part-pill active" onclick="setManagePartFilter('胸')">胸</div>
+        <div class="part-pill" onclick="setManagePartFilter('背中')">背中</div>
+        <div class="part-pill" onclick="setManagePartFilter('肩')">肩</div>
+        <div class="part-pill" onclick="setManagePartFilter('脚')">脚</div>
+        <div class="part-pill" onclick="setManagePartFilter('腕')">腕</div>
+      </div>
+      <div id="manageExerciseList" style="max-height: 220px; overflow-y: auto;"></div>
     </div>
 
     <div class="card">
@@ -200,63 +301,244 @@
   </div>
 
   <script>
-    // 初期種目リスト
+    // フィットネスジムの主要種目プリセット（5部位・全76種目）
     const DEFAULT_EXERCISES = [
-      "ベンチプレス", "インクラインダンベルプレス", "ペックフライ",
-      "ラットプルダウン", "シーテッドローイング", "チンニング",
-      "ショルダープレス", "サイドレイズ",
-      "スクワット", "レッグプレス", "レッグエクステンション",
-      "バーベルカール", "トライセプスプレスダウン"
+      // 胸 (16)
+      { name: "ベンチプレス", part: "胸" },
+      { name: "インクラインベンチプレス", part: "胸" },
+      { name: "デクラインベンチプレス", part: "胸" },
+      { name: "ダンベルベンチプレス", part: "胸" },
+      { name: "インクラインダンベルプレス", part: "胸" },
+      { name: "ダンベルフライ", part: "胸" },
+      { name: "インクラインダンベルフライ", part: "胸" },
+      { name: "チェストプレス（マシン）", part: "胸" },
+      { name: "インクラインチェストプレス（マシン）", part: "胸" },
+      { name: "ペックフライ（バタフライ）", part: "胸" },
+      { name: "ケーブルクロスオーバー", part: "胸" },
+      { name: "ケーブルフライ（ロー・ハイ）", part: "胸" },
+      { name: "スミスマシン・ベンチプレス", part: "胸" },
+      { name: "スミスマシン・インクラインプレス", part: "胸" },
+      { name: "ディップス（胸狙い）", part: "胸" },
+      { name: "プッシュアップ（腕立て伏せ）", part: "胸" },
+
+      // 背中 (15)
+      { name: "ラットプルダウン（ワイド）", part: "背中" },
+      { name: "ラットプルダウン（ナロー・アンダー）", part: "背中" },
+      { name: "シーテッドローイング", part: "背中" },
+      { name: "ベントオーバーロウ（バーベル）", part: "背中" },
+      { name: "ワンハンドダンベルロウ", part: "背中" },
+      { name: "デッドリフト", part: "背中" },
+      { name: "トップサイドデッドリフト", part: "背中" },
+      { name: "チンニング（懸垂）", part: "背中" },
+      { name: "アシストチンニング", part: "背中" },
+      { name: "Tバーロウ", part: "背中" },
+      { name: "ケーブルプルオーバー", part: "背中" },
+      { name: "ストレートアームプルダウン", part: "背中" },
+      { name: "ローロウ（マシン）", part: "背中" },
+      { name: "ハイロウ（マシン）", part: "背中" },
+      { name: "バックエクステンション", part: "背中" },
+
+      // 肩 (14)
+      { name: "ダンベルショルダープレス", part: "肩" },
+      { name: "オーバーヘッドプレス（バーベル）", part: "肩" },
+      { name: "ショルダープレス（マシン）", part: "肩" },
+      { name: "スミスマシン・ショルダープレス", part: "肩" },
+      { name: "アーノルドプレス", part: "肩" },
+      { name: "サイドレイズ（ダンベル）", part: "肩" },
+      { name: "ケーブルサイドレイズ", part: "肩" },
+      { name: "サイドレイズ（マシン）", part: "肩" },
+      { name: "フロントレイズ", part: "肩" },
+      { name: "リアレイズ（ダンベル）", part: "肩" },
+      { name: "リアデルトフライ（マシン）", part: "肩" },
+      { name: "ケーブルフェイスプル", part: "肩" },
+      { name: "アップライトロウ", part: "肩" },
+      { name: "シュラッグ（僧帽筋）", part: "肩" },
+
+      // 脚 (16)
+      { name: "バーベルスクワット", part: "脚" },
+      { name: "フロントスクワット", part: "脚" },
+      { name: "スミスマシン・スクワット", part: "脚" },
+      { name: "レッグプレス", part: "脚" },
+      { name: "ハックスクワット", part: "脚" },
+      { name: "ブルガリアンスクワット", part: "脚" },
+      { name: "ランジ（ダンベル・バーベル）", part: "脚" },
+      { name: "レッグエクステンション", part: "脚" },
+      { name: "ライイングレッグカール", part: "脚" },
+      { name: "シーテッドレッグカール", part: "脚" },
+      { name: "ルーマニアンデッドリフト（RDL）", part: "脚" },
+      { name: "ヒップスラスト", part: "脚" },
+      { name: "アダクション（内転筋）", part: "脚" },
+      { name: "アブダクション（外転筋）", part: "脚" },
+      { name: "スタンディングカーフレイズ", part: "脚" },
+      { name: "シーテッドカーフレイズ", part: "脚" },
+
+      // 腕 (15)
+      { name: "バーベルカール", part: "腕" },
+      { name: "EZバーカール", part: "腕" },
+      { name: "ダンベルカール", part: "腕" },
+      { name: "インクラインダンベルカール", part: "腕" },
+      { name: "ハンマーカール", part: "腕" },
+      { name: "プリチャーカール", part: "腕" },
+      { name: "ケーブルカール", part: "腕" },
+      { name: "コンセントレーションカール", part: "腕" },
+      { name: "トライセプスプレスダウン（ロープ）", part: "腕" },
+      { name: "トライセプスプレスダウン（バー）", part: "腕" },
+      { name: "スカルクラッシャー", part: "腕" },
+      { name: "オーバーヘッドトライセプス", part: "腕" },
+      { name: "ダンベルキックバック", part: "腕" },
+      { name: "ナローベンチプレス", part: "腕" },
+      { name: "ディップス（三頭狙い）", part: "腕" }
     ];
 
-    let exercises = JSON.parse(localStorage.getItem('wt_exercises')) || DEFAULT_EXERCISES;
+    const DEFAULT_ROUTINES = [
+      { id: 1, name: "サンプル: 胸・肩の日", exercises: ["ベンチプレス", "インクラインダンベルプレス", "ペックフライ（バタフライ）", "ダンベルショルダープレス", "サイドレイズ（ダンベル）"] },
+      { id: 2, name: "サンプル: 背中・腕の日", exercises: ["ラットプルダウン（ワイド）", "シーテッドローイング", "ワンハンドダンベルロウ", "EZバーカール", "トライセプスプレスダウン（ロープ）"] }
+    ];
+
+    // データの読み込み（旧バージョンとの互換性維持）
+    let rawExercises = JSON.parse(localStorage.getItem('wt_exercises_v2'));
+    if (!rawExercises) {
+      rawExercises = DEFAULT_EXERCISES;
+      localStorage.setItem('wt_exercises_v2', JSON.stringify(rawExercises));
+    }
+    let exercises = rawExercises;
     let logs = JSON.parse(localStorage.getItem('wt_logs')) || [];
+    let routines = JSON.parse(localStorage.getItem('wt_routines')) || DEFAULT_ROUTINES;
+
+    // 状態変数
+    let recordPartFilter = 'すべて';
+    let builderPartFilter = '胸';
+    let managePartFilter = '胸';
+    let draftRoutineExercises = [];
+    let editingRoutineId = null;
     let timerInterval = null;
     let remainingSeconds = 90;
 
-    // 初期化
     window.onload = () => {
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(() => {});
       }
       const now = new Date();
       document.getElementById('todayDate').textContent = `${now.getMonth()+1}/${now.getDate()} (${['日','月','火','水','木','金','土'][now.getDay()]})`;
-      renderExercises();
+      
+      renderRoutineDropdown();
+      renderExerciseDropdown();
       onExerciseChange();
       renderLogs();
+      renderBuilderChips();
+      renderSavedRoutines();
+      renderManageExercises();
     };
 
     function saveState() {
-      localStorage.setItem('wt_exercises', JSON.stringify(exercises));
+      localStorage.setItem('wt_exercises_v2', JSON.stringify(exercises));
       localStorage.setItem('wt_logs', JSON.stringify(logs));
+      localStorage.setItem('wt_routines', JSON.stringify(routines));
     }
 
-    function renderExercises() {
+    function getPartByExerciseName(name) {
+      const found = exercises.find(e => e.name === name);
+      return found ? found.part : '';
+    }
+
+    // ==================== 記録タブの制御 ====================
+    function renderRoutineDropdown() {
+      const sel = document.getElementById('activeRoutineSelect');
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="">指定なし（部位から選択）</option>` +
+        routines.map(r => `<option value="${r.id}">${r.name} (${r.exercises.length}種目)</option>`).join('');
+      if (routines.some(r => String(r.id) === currentVal)) {
+        sel.value = currentVal;
+      }
+      onRoutineSelect(false);
+    }
+
+    function onRoutineSelect(triggerChange = true) {
+      const rId = document.getElementById('activeRoutineSelect').value;
+      const partSec = document.getElementById('partFilterSection');
+      const nextBtn = document.getElementById('nextExBtn');
+
+      if (rId) {
+        partSec.classList.add('hidden');
+        nextBtn.classList.remove('hidden');
+      } else {
+        partSec.classList.remove('hidden');
+        nextBtn.classList.add('hidden');
+      }
+      renderExerciseDropdown();
+      if (triggerChange) onExerciseChange();
+    }
+
+    function nextRoutineExercise() {
+      const sel = document.getElementById('exerciseSelect');
+      if (sel.options.length > 0) {
+        sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
+        onExerciseChange();
+      }
+    }
+
+    function setRecordPartFilter(part) {
+      recordPartFilter = part;
+      document.querySelectorAll('#recordPartPills .part-pill').forEach(el => {
+        el.classList.toggle('active', el.textContent === part);
+      });
+      renderExerciseDropdown();
+      onExerciseChange();
+    }
+
+    function renderExerciseDropdown() {
       const select = document.getElementById('exerciseSelect');
       const current = select.value;
-      select.innerHTML = exercises.map(ex => `<option value="${ex}">${ex}</option>`).join('');
-      if (exercises.includes(current)) select.value = current;
+      const rId = document.getElementById('activeRoutineSelect').value;
+
+      let list = [];
+      if (rId) {
+        const routine = routines.find(r => String(r.id) === rId);
+        if (routine) {
+          list = routine.exercises.map(name => ({
+            name,
+            part: getPartByExerciseName(name)
+          }));
+        }
+      } else {
+        list = recordPartFilter === 'すべて'
+          ? exercises
+          : exercises.filter(e => e.part === recordPartFilter);
+      }
+
+      if (list.length === 0) {
+        select.innerHTML = `<option value="">種目がありません</option>`;
+        return;
+      }
+
+      select.innerHTML = list.map(ex => {
+        const label = ex.part ? `[${ex.part}] ${ex.name}` : ex.name;
+        return `<option value="${ex.name}">${label}</option>`;
+      }).join('');
+
+      if (list.some(e => e.name === current)) {
+        select.value = current;
+      }
     }
 
     function onExerciseChange() {
       const ex = document.getElementById('exerciseSelect').value;
-      const todayStr = new Date().toISOString().split('T')[0];
-      
-      // 今日より前の最新記録を取得
-      const prevLogs = logs.filter(l => l.exercise === ex && l.date !== todayStr);
       const box = document.getElementById('prevRecordBox');
+      if (!ex) {
+        box.innerHTML = `前回の記録: なし`;
+        return;
+      }
+      const todayStr = new Date().toISOString().split('T')[0];
+      const prevLogs = logs.filter(l => l.exercise === ex && l.date !== todayStr);
       
       if (prevLogs.length > 0) {
         const lastDate = prevLogs[0].date;
         const lastSession = prevLogs.filter(l => l.date === lastDate).reverse();
         const summary = lastSession.map(s => `${s.weight}kg×${s.reps}`).join(' / ');
         box.innerHTML = `前回 (${lastDate.slice(5)}): <span>${summary}</span>`;
-        
-        // 入力欄に前回の1セット目を自動セット
         document.getElementById('weightInput').value = lastSession[0].weight;
         document.getElementById('repsInput').value = lastSession[0].reps;
       } else {
-        // 今日の記録があればそれを参照
         const todayExLogs = logs.filter(l => l.exercise === ex && l.date === todayStr);
         if (todayExLogs.length > 0) {
           box.innerHTML = `前回記録なし（本日 <span>${todayExLogs.length}セット</span> 完了）`;
@@ -283,6 +565,8 @@
 
     function logSet() {
       const exercise = document.getElementById('exerciseSelect').value;
+      if (!exercise) return;
+      const part = getPartByExerciseName(exercise);
       const weight = parseFloat(document.getElementById('weightInput').value) || 0;
       const reps = parseInt(document.getElementById('repsInput').value) || 0;
       const todayStr = new Date().toISOString().split('T')[0];
@@ -292,6 +576,7 @@
         id: Date.now(),
         date: todayStr,
         time: timeStr,
+        part,
         exercise,
         weight,
         reps
@@ -299,11 +584,8 @@
       saveState();
       renderLogs();
 
-      // 自動タイマー開始
       const restSec = parseInt(document.getElementById('autoRestSec').value);
-      if (restSec > 0) {
-        startTimer(restSec);
-      }
+      if (restSec > 0) startTimer(restSec);
     }
 
     function deleteLog(id) {
@@ -316,7 +598,6 @@
       const todayStr = new Date().toISOString().split('T')[0];
       const todayList = logs.filter(l => l.date === todayStr);
       
-      // 種目ごとのセット番号を付与
       const setCounters = {};
       [...todayList].reverse().forEach(l => {
         setCounters[l.exercise] = (setCounters[l.exercise] || 0) + 1;
@@ -326,33 +607,222 @@
       const todayContainer = document.getElementById('todayLogs');
       todayContainer.innerHTML = todayList.length === 0
         ? '<div style="color:var(--muted); font-size:0.85rem; padding:8px 0;">まだ記録がありません</div>'
-        : todayList.map(l => `
+        : todayList.map(l => {
+          const p = l.part || getPartByExerciseName(l.exercise);
+          const badge = p ? `<span class="badge">${p}</span>` : '';
+          return `
+            <div class="log-item">
+              <div>
+                <div style="font-weight:700; font-size:0.92rem;">${badge}${l.exercise} <span style="color:var(--accent); font-size:0.8rem;">#${l.setNum}</span></div>
+                <div class="log-meta">${l.time} 記録</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-weight:800; font-size:1rem;">${l.weight}kg × ${l.reps}</span>
+                <button class="btn-del" onclick="deleteLog(${l.id})">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      const allContainer = document.getElementById('allLogs');
+      allContainer.innerHTML = logs.slice(0, 30).map(l => {
+        const p = l.part || getPartByExerciseName(l.exercise);
+        const badge = p ? `<span class="badge">${p}</span>` : '';
+        return `
           <div class="log-item">
             <div>
-              <div style="font-weight:700; font-size:0.95rem;">${l.exercise} <span style="color:var(--accent); font-size:0.8rem;">#${l.setNum}</span></div>
-              <div class="log-meta">${l.time} 記録</div>
+              <div style="font-weight:600; font-size:0.88rem;">${badge}${l.exercise}</div>
+              <div class="log-meta">${l.date} ${l.time}</div>
             </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <span style="font-weight:800; font-size:1.05rem;">${l.weight}kg × ${l.reps}</span>
-              <button class="btn-del" onclick="deleteLog(${l.id})">✕</button>
-            </div>
+            <div style="font-weight:700;">${l.weight}kg × ${l.reps}</div>
           </div>
-        `).join('');
+        `;
+      }).join('');
+    }
 
-      // 全履歴
-      const allContainer = document.getElementById('allLogs');
-      allContainer.innerHTML = logs.slice(0, 30).map(l => `
-        <div class="log-item">
-          <div>
-            <div style="font-weight:600; font-size:0.9rem;">${l.exercise}</div>
-            <div class="log-meta">${l.date} ${l.time}</div>
+    // ==================== ルーティン作成・管理の制御 ====================
+    function setBuilderPartFilter(part) {
+      builderPartFilter = part;
+      document.querySelectorAll('#builderPartPills .part-pill').forEach(el => {
+        el.classList.toggle('active', el.textContent === part);
+      });
+      renderBuilderChips();
+    }
+
+    function renderBuilderChips() {
+      const container = document.getElementById('builderExerciseChips');
+      const filtered = exercises.filter(e => e.part === builderPartFilter);
+      container.innerHTML = filtered.map(ex => {
+        const isSelected = draftRoutineExercises.includes(ex.name);
+        return `<div class="chip ${isSelected ? 'selected' : ''}" onclick="toggleDraftExercise('${ex.name}')">${isSelected ? '✓ ' : '+ '}${ex.name}</div>`;
+      }).join('');
+    }
+
+    function toggleDraftExercise(name) {
+      const idx = draftRoutineExercises.indexOf(name);
+      if (idx >= 0) {
+        draftRoutineExercises.splice(idx, 1);
+      } else {
+        draftRoutineExercises.push(name);
+      }
+      renderBuilderChips();
+      renderSelectedRoutineOrder();
+    }
+
+    function renderSelectedRoutineOrder() {
+      const box = document.getElementById('selectedRoutineOrder');
+      if (draftRoutineExercises.length === 0) {
+        box.innerHTML = '<span style="color:var(--muted);">上の種目をタップして追加してください</span>';
+        return;
+      }
+      box.innerHTML = draftRoutineExercises.map((name, i) => `
+        <span class="chip selected" style="display:inline-flex; margin: 2px 4px 2px 0;" onclick="toggleDraftExercise('${name}')">
+          ${i + 1}. ${name} ✕
+        </span>
+      `).join('');
+    }
+
+    function saveRoutine() {
+      const name = document.getElementById('routineNameInput').value.trim();
+      if (!name) {
+        alert('ルーティン名を入力してください（例: 胸・肩の日）');
+        return;
+      }
+      if (draftRoutineExercises.length === 0) {
+        alert('種目を1つ以上選択してください');
+        return;
+      }
+
+      if (editingRoutineId) {
+        const target = routines.find(r => r.id === editingRoutineId);
+        if (target) {
+          target.name = name;
+          target.exercises = [...draftRoutineExercises];
+        }
+      } else {
+        routines.push({
+          id: Date.now(),
+          name,
+          exercises: [...draftRoutineExercises]
+        });
+      }
+
+      saveState();
+      resetRoutineForm();
+      renderSavedRoutines();
+      renderRoutineDropdown();
+      alert('ルーティンを保存しました');
+    }
+
+    function editRoutine(id) {
+      const r = routines.find(item => item.id === id);
+      if (!r) return;
+      editingRoutineId = id;
+      document.getElementById('routineFormTitle').textContent = 'ルーティンを編集中';
+      document.getElementById('routineNameInput').value = r.name;
+      draftRoutineExercises = [...r.exercises];
+      document.getElementById('cancelEditRoutineBtn').classList.remove('hidden');
+      renderBuilderChips();
+      renderSelectedRoutineOrder();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteRoutine(id) {
+      if (!confirm('このルーティンを削除しますか？')) return;
+      routines = routines.filter(r => r.id !== id);
+      saveState();
+      renderSavedRoutines();
+      renderRoutineDropdown();
+    }
+
+    function resetRoutineForm() {
+      editingRoutineId = null;
+      document.getElementById('routineFormTitle').textContent = '新しいルーティンを作成';
+      document.getElementById('routineNameInput').value = '';
+      draftRoutineExercises = [];
+      document.getElementById('cancelEditRoutineBtn').classList.add('hidden');
+      renderBuilderChips();
+      renderSelectedRoutineOrder();
+    }
+
+    function renderSavedRoutines() {
+      const container = document.getElementById('savedRoutinesList');
+      if (routines.length === 0) {
+        container.innerHTML = '<div style="color:var(--muted); font-size:0.85rem;">保存されたルーティンはありません</div>';
+        return;
+      }
+      container.innerHTML = routines.map(r => `
+        <div class="routine-card">
+          <div class="routine-header">
+            <div class="routine-title">${r.name}</div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-sm" onclick="useRoutineNow(${r.id})">開始</button>
+              <button class="btn-sm" onclick="editRoutine(${r.id})">編集</button>
+              <button class="btn-sm" style="color:var(--danger);" onclick="deleteRoutine(${r.id})">削除</button>
+            </div>
           </div>
-          <div style="font-weight:700;">${l.weight}kg × ${l.reps}</div>
+          <div style="font-size:0.8rem; color:var(--muted); line-height:1.5;">
+            ${r.exercises.map((ex, i) => `${i + 1}.${ex}`).join(' → ')}
+          </div>
         </div>
       `).join('');
     }
 
-    // タイマー制御
+    function useRoutineNow(id) {
+      switchTab('record');
+      const sel = document.getElementById('activeRoutineSelect');
+      sel.value = String(id);
+      onRoutineSelect(true);
+    }
+
+    // ==================== 種目追加・管理の制御 ====================
+    function addExercise() {
+      const part = document.getElementById('newExercisePart').value;
+      const input = document.getElementById('newExerciseName');
+      const name = input.value.trim();
+      if (!name) return;
+      if (exercises.some(e => e.name === name)) {
+        alert('同じ名前の種目がすでに登録されています');
+        return;
+      }
+      exercises.unshift({ name, part });
+      saveState();
+      renderExerciseDropdown();
+      renderBuilderChips();
+      setManagePartFilter(part);
+      input.value = '';
+      alert(`「[${part}] ${name}」を追加しました`);
+    }
+
+    function setManagePartFilter(part) {
+      managePartFilter = part;
+      document.querySelectorAll('#managePartPills .part-pill').forEach(el => {
+        el.classList.toggle('active', el.textContent === part);
+      });
+      renderManageExercises();
+    }
+
+    function renderManageExercises() {
+      const container = document.getElementById('manageExerciseList');
+      const filtered = exercises.filter(e => e.part === managePartFilter);
+      container.innerHTML = filtered.map(ex => `
+        <div class="log-item" style="padding: 7px 0;">
+          <span style="font-size:0.88rem;">${ex.name}</span>
+          <button class="btn-del" onclick="deleteExercise('${ex.name}')">削除</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteExercise(name) {
+      if (!confirm(`「${name}」を種目リストから削除しますか？`)) return;
+      exercises = exercises.filter(e => e.name !== name);
+      saveState();
+      renderExerciseDropdown();
+      renderBuilderChips();
+      renderManageExercises();
+    }
+
+    // ==================== タイマー・タブ・バックアップ ====================
     function startTimer(sec) {
       stopTimer();
       remainingSeconds = sec;
@@ -385,7 +855,6 @@
       document.getElementById('timerDisplay').textContent = `${m}:${s}`;
     }
 
-    // 完了通知音（Web Audio APIで外部音声ファイル不要）
     function playBeep() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -398,28 +867,19 @@
       } catch (e) {}
     }
 
-    function addExercise() {
-      const input = document.getElementById('newExerciseName');
-      const name = input.value.trim();
-      if (name && !exercises.includes(name)) {
-        exercises.unshift(name);
-        saveState();
-        renderExercises();
-        input.value = '';
-        alert(`「${name}」を追加しました`);
-      }
-    }
-
     function switchTab(tab) {
-      document.querySelectorAll('.tab').forEach((el, idx) => {
-        el.classList.toggle('active', (tab === 'record' && idx === 0) || (tab === 'history' && idx === 1));
+      const tabs = ['record', 'routines', 'history'];
+      document.querySelectorAll('.tabs .tab').forEach((el, idx) => {
+        el.classList.toggle('active', tabs[idx] === tab);
       });
-      document.getElementById('tab-record').classList.toggle('hidden', tab !== 'record');
-      document.getElementById('tab-history').classList.toggle('hidden', tab !== 'history');
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      if (tab === 'routines') renderSelectedRoutineOrder();
     }
 
     function exportData() {
-      const data = JSON.stringify({ exercises, logs });
+      const data = JSON.stringify({ exercises, logs, routines });
       navigator.clipboard.writeText(data).then(() => alert('バックアップデータをクリップボードにコピーしました'));
     }
 
@@ -428,14 +888,17 @@
       if (!raw) return;
       try {
         const parsed = JSON.parse(raw);
-        if (parsed.exercises && parsed.logs) {
-          exercises = parsed.exercises;
-          logs = parsed.logs;
-          saveState();
-          renderExercises();
-          renderLogs();
-          alert('データを復元しました');
-        }
+        if (parsed.exercises) exercises = parsed.exercises;
+        if (parsed.logs) logs = parsed.logs;
+        if (parsed.routines) routines = parsed.routines;
+        saveState();
+        renderRoutineDropdown();
+        renderExerciseDropdown();
+        renderLogs();
+        renderBuilderChips();
+        renderSavedRoutines();
+        renderManageExercises();
+        alert('データを復元しました');
       } catch (e) {
         alert('データ形式が正しくありません');
       }
