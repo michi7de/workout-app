@@ -17,16 +17,44 @@
       --accent: #38bdf8;
       --success: #22c55e;
       --danger: #ef4444;
+      --warning: #f59e0b;
       --border: #334155;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 100px; max-width: 500px; margin: 0 auto; }
     
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.02em; }
 
+    /* セッションバー（開始・終了） */
+    .session-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .session-bar.active {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.08);
+    }
+    .session-status { font-size: 0.82rem; font-weight: 700; }
+    .session-time { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .btn-session-start {
+      background: var(--accent); color: #0f172a; border: none;
+      padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 800; cursor: pointer;
+    }
+    .btn-session-end {
+      background: var(--danger); color: #fff; border: none;
+      padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 800; cursor: pointer;
+    }
+
     /* メインタブ */
-    .tabs { display: flex; gap: 6px; background: var(--card); padding: 4px; border-radius: 10px; margin-bottom: 14px; }
+    .tabs { display: flex; gap: 6px; background: var(--card); padding: 4px; border-radius: 10px; margin-bottom: 12px; }
     .tab { flex: 1; text-align: center; padding: 8px 4px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; color: var(--muted); transition: 0.2s; }
     .tab.active { background: var(--accent); color: #0f172a; }
 
@@ -36,7 +64,7 @@
       border: 1px solid var(--accent);
       border-radius: 14px;
       padding: 12px 16px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -52,11 +80,11 @@
     /* カード共通 */
     .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 14px; border: 1px solid var(--border); }
     label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    select, input {
+    select, input, textarea {
       width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
       padding: 11px; border-radius: 10px; font-size: 0.95rem; font-weight: 600; outline: none;
     }
-    select:focus, input:focus { border-color: var(--accent); }
+    select:focus, input:focus, textarea:focus { border-color: var(--accent); }
 
     /* 部位フィルターピル */
     .part-pills { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
@@ -76,12 +104,14 @@
     .prev-record {
       background: rgba(56, 189, 248, 0.08);
       border-left: 3px solid var(--accent);
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-radius: 6px;
-      margin: 10px 0;
-      font-size: 0.83rem;
+      margin: 10px 0 12px 0;
+      font-size: 0.84rem;
+      line-height: 1.5;
     }
-    .prev-record span { color: var(--accent); font-weight: 700; }
+    .prev-record-title { font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
+    .prev-record-sets { color: var(--accent); font-weight: 700; letter-spacing: 0.02em; }
 
     /* 数値入力ステッパー */
     .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
@@ -109,6 +139,28 @@
     .log-meta { font-size: 0.74rem; color: var(--muted); }
     .btn-del { background: none; border: none; color: var(--danger); font-size: 0.85rem; padding: 4px 8px; cursor: pointer; }
 
+    /* 日別履歴カード */
+    .day-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .day-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .day-title { font-size: 0.98rem; font-weight: 800; color: var(--accent); }
+    .day-ex-row { margin-bottom: 8px; }
+    .day-ex-row:last-child { margin-bottom: 0; }
+    .day-ex-name { font-size: 0.86rem; font-weight: 700; margin-bottom: 2px; }
+    .day-ex-sets { font-size: 0.82rem; color: var(--muted); padding-left: 6px; }
+
     /* ルーティンビルダー用 */
     .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip {
@@ -120,7 +172,23 @@
     .routine-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .routine-title { font-weight: 700; font-size: 0.95rem; color: var(--accent); }
 
-    .hidden { display: none; }
+    /* 共有モーダル */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 1000;
+    }
+    .modal-content {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 16px;
+    }
+    .preview-img {
+      width: 100%; border-radius: 10px; border: 1px solid var(--border);
+      margin: 8px 0 12px 0; display: block;
+    }
+    .share-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+
+    .hidden { display: none !important; }
     .rm-badge { font-size: 0.78rem; color: var(--muted); text-align: right; margin-bottom: 8px; }
   </style>
 </head>
@@ -130,6 +198,15 @@
     <h1>💪 Workout Log</h1>
     <span id="todayDate" style="font-size: 0.85rem; color: var(--muted);"></span>
   </header>
+
+  <!-- トレーニング開始・終了バー -->
+  <div id="sessionBar" class="session-bar">
+    <div>
+      <div id="sessionStatusText" class="session-status">トレーニング待機中</div>
+      <div id="sessionElapsedText" class="session-time">開始ボタンを押して記録スタート</div>
+    </div>
+    <button id="sessionActionBtn" class="btn-session-start" onclick="toggleWorkoutSession()">開始</button>
+  </div>
 
   <!-- レストタイマー -->
   <div class="timer-card">
@@ -180,7 +257,11 @@
       <label>種目を選択</label>
       <select id="exerciseSelect" onchange="onExerciseChange()"></select>
 
-      <div id="prevRecordBox" class="prev-record">前回の記録: なし</div>
+      <!-- 前回のセット記録（種目選択のすぐ下に表示） -->
+      <div id="prevRecordBox" class="prev-record">
+        <div class="prev-record-title">前回の記録</div>
+        <div class="prev-record-sets">なし</div>
+      </div>
 
       <div class="input-grid">
         <div>
@@ -219,7 +300,10 @@
 
     <!-- 本日のセット一覧 -->
     <div class="card">
-      <label>本日のワークアウト</label>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <label style="margin:0;" id="todayWorkoutHeading">本日のワークアウト</label>
+        <button class="btn-sm" style="color:var(--accent); border-color:var(--accent);" onclick="openShareModalByDate(getTodayStr())">共有・保存</button>
+      </div>
       <div id="todayLogs"></div>
     </div>
   </div>
@@ -259,6 +343,12 @@
 
   <!-- ==================== 3. 履歴・種目管理タブ ==================== -->
   <div id="tab-history" class="hidden">
+    <!-- 日ごとのトレーニング履歴 -->
+    <div class="card">
+      <label>日ごとのトレーニング履歴</label>
+      <div id="dailyHistoryContainer"></div>
+    </div>
+
     <div class="card">
       <label>オリジナル種目を追加</label>
       <div style="display: flex; gap: 6px; margin-bottom: 8px;">
@@ -283,19 +373,36 @@
         <div class="part-pill" onclick="setManagePartFilter('脚')">脚</div>
         <div class="part-pill" onclick="setManagePartFilter('腕')">腕</div>
       </div>
-      <div id="manageExerciseList" style="max-height: 220px; overflow-y: auto;"></div>
+      <div id="manageExerciseList" style="max-height: 200px; overflow-y: auto;"></div>
     </div>
 
     <div class="card">
-      <label>過去の全履歴（最新30件）</label>
-      <div id="allLogs"></div>
-    </div>
-
-    <div class="card">
-      <label>データバックアップ（JSON）</label>
+      <label>全データバックアップ（JSON）</label>
       <div style="display: flex; gap: 8px; margin-top: 8px;">
         <button class="btn-sm" style="flex:1;" onclick="exportData()">データをコピー</button>
         <button class="btn-sm" style="flex:1;" onclick="importData()">データを復元</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 共有・リザルトモーダル ==================== -->
+  <div id="shareModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeShareModal()">
+    <div class="modal-content">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <strong id="shareModalTitle" style="font-size:1rem; color:var(--accent);">トレーニング記録の共有</strong>
+        <button class="btn-sm" onclick="closeShareModal()">✕ 閉じる</button>
+      </div>
+
+      <label>テキスト形式（コピーしてLINE・メモに貼付）</label>
+      <textarea id="shareTextArea" rows="6" readonly style="font-size:0.84rem; line-height:1.5; margin-bottom:8px;"></textarea>
+      <button class="btn-sm" style="width:100%; background:var(--accent); color:#0f172a; padding:10px; font-size:0.88rem; margin-bottom:14px;" onclick="copyShareText()">📋 テキストをコピー</button>
+
+      <label>画像形式プレビュー</label>
+      <img id="sharePreviewImg" class="preview-img" alt="Workout Summary">
+
+      <div class="share-btn-grid">
+        <button class="btn-sm" style="padding:10px; font-size:0.85rem;" onclick="downloadShareImage()">💾 画像を保存</button>
+        <button class="btn-sm" style="padding:10px; font-size:0.85rem; background:var(--success); color:#052e16; border:none;" onclick="nativeShare()">📤 アプリで共有</button>
       </div>
     </div>
   </div>
@@ -395,7 +502,7 @@
       { id: 2, name: "サンプル: 背中・腕の日", exercises: ["ラットプルダウン（ワイド）", "シーテッドローイング", "ワンハンドダンベルロウ", "EZバーカール", "トライセプスプレスダウン（ロープ）"] }
     ];
 
-    // データの読み込み（旧バージョンとの互換性維持）
+    // データの読み込み
     let rawExercises = JSON.parse(localStorage.getItem('wt_exercises_v2'));
     if (!rawExercises) {
       rawExercises = DEFAULT_EXERCISES;
@@ -404,6 +511,7 @@
     let exercises = rawExercises;
     let logs = JSON.parse(localStorage.getItem('wt_logs')) || [];
     let routines = JSON.parse(localStorage.getItem('wt_routines')) || DEFAULT_ROUTINES;
+    let activeSession = JSON.parse(localStorage.getItem('wt_active_session')) || null;
 
     // 状態変数
     let recordPartFilter = 'すべて';
@@ -413,6 +521,25 @@
     let editingRoutineId = null;
     let timerInterval = null;
     let remainingSeconds = 90;
+    let sessionTicker = null;
+    let currentShareBlob = null;
+    let currentShareFilename = 'workout.png';
+
+    // ローカル日付文字列 (YYYY-MM-DD)
+    function getTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    // 「*月*日のトレーニング」形式に変換
+    function formatJapaneseWorkoutTitle(dateStr) {
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return `${dateStr}のトレーニング`;
+      return `${parseInt(parts[1], 10)}月${parseInt(parts[2], 10)}日のトレーニング`;
+    }
 
     window.onload = () => {
       if ('serviceWorker' in navigator) {
@@ -420,7 +547,9 @@
       }
       const now = new Date();
       document.getElementById('todayDate').textContent = `${now.getMonth()+1}/${now.getDate()} (${['日','月','火','水','木','金','土'][now.getDay()]})`;
-      
+      document.getElementById('todayWorkoutHeading').textContent = `${now.getMonth()+1}月${now.getDate()}日のトレーニング`;
+
+      updateSessionUI();
       renderRoutineDropdown();
       renderExerciseDropdown();
       onExerciseChange();
@@ -434,11 +563,101 @@
       localStorage.setItem('wt_exercises_v2', JSON.stringify(exercises));
       localStorage.setItem('wt_logs', JSON.stringify(logs));
       localStorage.setItem('wt_routines', JSON.stringify(routines));
+      if (activeSession) {
+        localStorage.setItem('wt_active_session', JSON.stringify(activeSession));
+      } else {
+        localStorage.removeItem('wt_active_session');
+      }
     }
 
     function getPartByExerciseName(name) {
       const found = exercises.find(e => e.name === name);
       return found ? found.part : '';
+    }
+
+    // ==================== トレーニング開始・終了制御 ====================
+    function startWorkoutSession(silent = false) {
+      if (activeSession) return;
+      activeSession = {
+        id: Date.now(),
+        date: getTodayStr(),
+        startTime: Date.now()
+      };
+      saveState();
+      updateSessionUI();
+      if (!silent) {
+        // 開始フィードバック
+      }
+    }
+
+    function toggleWorkoutSession() {
+      if (!activeSession) {
+        startWorkoutSession();
+      } else {
+        endWorkoutSession();
+      }
+    }
+
+    function endWorkoutSession() {
+      if (!activeSession) return;
+      const sessionId = activeSession.id;
+      const sessionDate = activeSession.date;
+      const durationMin = Math.max(1, Math.round((Date.now() - activeSession.startTime) / 60000));
+
+      // このセッションで記録したログ、なければ本日のログを対象にする
+      let targetLogs = logs.filter(l => l.sessionId === sessionId);
+      if (targetLogs.length === 0) {
+        targetLogs = logs.filter(l => l.date === sessionDate);
+      }
+
+      activeSession = null;
+      saveState();
+      updateSessionUI();
+
+      if (targetLogs.length === 0) {
+        alert('トレーニングを終了しました（記録されたセットはありません）');
+        return;
+      }
+
+      openShareModal(sessionDate, targetLogs, durationMin);
+    }
+
+    function updateSessionUI() {
+      const bar = document.getElementById('sessionBar');
+      const statusText = document.getElementById('sessionStatusText');
+      const elapsedText = document.getElementById('sessionElapsedText');
+      const btn = document.getElementById('sessionActionBtn');
+
+      if (sessionTicker) clearInterval(sessionTicker);
+
+      if (activeSession) {
+        bar.classList.add('active');
+        statusText.textContent = '🔥 トレーニング実施中';
+        statusText.style.color = 'var(--success)';
+        btn.textContent = '終了して共有';
+        btn.className = 'btn-session-end';
+
+        const tick = () => {
+          if (!activeSession) return;
+          const diffSec = Math.floor((Date.now() - activeSession.startTime) / 1000);
+          const h = Math.floor(diffSec / 3600);
+          const m = Math.floor((diffSec % 3600) / 60);
+          const s = diffSec % 60;
+          const startObj = new Date(activeSession.startTime);
+          const startStr = `${String(startObj.getHours()).padStart(2,'0')}:${String(startObj.getMinutes()).padStart(2,'0')}`;
+          const elapsedStr = h > 0 ? `${h}時間${m}分` : `${m}分${String(s).padStart(2,'0')}秒`;
+          elapsedText.textContent = `開始 ${startStr} ／ 経過 ${elapsedStr}`;
+        };
+        tick();
+        sessionTicker = setInterval(tick, 1000);
+      } else {
+        bar.classList.remove('active');
+        statusText.textContent = 'トレーニング待機中';
+        statusText.style.color = 'var(--text)';
+        elapsedText.textContent = '「開始」を押すと時間とログを計測します';
+        btn.textContent = '開始';
+        btn.className = 'btn-session-start';
+      }
     }
 
     // ==================== 記録タブの制御 ====================
@@ -525,25 +744,41 @@
       const ex = document.getElementById('exerciseSelect').value;
       const box = document.getElementById('prevRecordBox');
       if (!ex) {
-        box.innerHTML = `前回の記録: なし`;
+        box.innerHTML = `<div class="prev-record-title">前回の記録</div><div class="prev-record-sets">なし</div>`;
         return;
       }
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getTodayStr();
+      // 今日より前の直近トレーニング日の全セットを取得
       const prevLogs = logs.filter(l => l.exercise === ex && l.date !== todayStr);
       
       if (prevLogs.length > 0) {
         const lastDate = prevLogs[0].date;
+        const lastDateParts = lastDate.split('-');
+        const dateLabel = `${parseInt(lastDateParts[1],10)}月${parseInt(lastDateParts[2],10)}日`;
+        // 古い順（1セット目→2セット目→3セット目）に並べる
         const lastSession = prevLogs.filter(l => l.date === lastDate).reverse();
-        const summary = lastSession.map(s => `${s.weight}kg×${s.reps}`).join(' / ');
-        box.innerHTML = `前回 (${lastDate.slice(5)}): <span>${summary}</span>`;
+        const summary = lastSession.map(s => `${s.weight}kg ${s.reps}回`).join(' ');
+        
+        box.innerHTML = `
+          <div class="prev-record-title">前回 (${dateLabel}) のセット記録</div>
+          <div class="prev-record-sets">${summary}</div>
+        `;
+        // 入力欄に前回の1セット目を自動セット
         document.getElementById('weightInput').value = lastSession[0].weight;
         document.getElementById('repsInput').value = lastSession[0].reps;
       } else {
-        const todayExLogs = logs.filter(l => l.exercise === ex && l.date === todayStr);
+        const todayExLogs = logs.filter(l => l.exercise === ex && l.date === todayStr).reverse();
         if (todayExLogs.length > 0) {
-          box.innerHTML = `前回記録なし（本日 <span>${todayExLogs.length}セット</span> 完了）`;
+          const todaySummary = todayExLogs.map(s => `${s.weight}kg ${s.reps}回`).join(' ');
+          box.innerHTML = `
+            <div class="prev-record-title">前回記録なし（本日の実施セット）</div>
+            <div class="prev-record-sets">${todaySummary}</div>
+          `;
         } else {
-          box.innerHTML = `前回の記録: なし（初回）`;
+          box.innerHTML = `
+            <div class="prev-record-title">前回の記録</div>
+            <div class="prev-record-sets" style="color:var(--muted);">なし（初回）</div>
+          `;
         }
       }
       update1RM();
@@ -566,14 +801,21 @@
     function logSet() {
       const exercise = document.getElementById('exerciseSelect').value;
       if (!exercise) return;
+
+      // トレーニング未開始なら自動で開始状態にする
+      if (!activeSession) {
+        startWorkoutSession(true);
+      }
+
       const part = getPartByExerciseName(exercise);
       const weight = parseFloat(document.getElementById('weightInput').value) || 0;
       const reps = parseInt(document.getElementById('repsInput').value) || 0;
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getTodayStr();
       const timeStr = new Date().toTimeString().slice(0, 5);
 
       logs.unshift({
         id: Date.now(),
+        sessionId: activeSession ? activeSession.id : null,
         date: todayStr,
         time: timeStr,
         part,
@@ -595,7 +837,7 @@
     }
 
     function renderLogs() {
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getTodayStr();
       const todayList = logs.filter(l => l.date === todayStr);
       
       const setCounters = {};
@@ -617,27 +859,262 @@
                 <div class="log-meta">${l.time} 記録</div>
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
-                <span style="font-weight:800; font-size:1rem;">${l.weight}kg × ${l.reps}</span>
+                <span style="font-weight:800; font-size:1rem;">${l.weight}kg × ${l.reps}回</span>
                 <button class="btn-del" onclick="deleteLog(${l.id})">✕</button>
               </div>
             </div>
           `;
         }).join('');
 
-      const allContainer = document.getElementById('allLogs');
-      allContainer.innerHTML = logs.slice(0, 30).map(l => {
-        const p = l.part || getPartByExerciseName(l.exercise);
-        const badge = p ? `<span class="badge">${p}</span>` : '';
-        return `
-          <div class="log-item">
-            <div>
-              <div style="font-weight:600; font-size:0.88rem;">${badge}${l.exercise}</div>
-              <div class="log-meta">${l.date} ${l.time}</div>
+      renderDailyHistory();
+    }
+
+    // ==================== 日ごとの履歴表示 ====================
+    function groupLogsByExercise(dayLogs) {
+      // 古い順（実施順）に並べて種目ごとにまとめる
+      const ordered = [...dayLogs].reverse();
+      const map = new Map();
+      ordered.forEach(l => {
+        if (!map.has(l.exercise)) {
+          map.set(l.exercise, {
+            exercise: l.exercise,
+            part: l.part || getPartByExerciseName(l.exercise),
+            sets: []
+          });
+        }
+        map.get(l.exercise).sets.push({ weight: l.weight, reps: l.reps });
+      });
+      return Array.from(map.values());
+    }
+
+    function renderDailyHistory() {
+      const container = document.getElementById('dailyHistoryContainer');
+      if (logs.length === 0) {
+        container.innerHTML = '<div style="color:var(--muted); font-size:0.85rem;">履歴がまだありません</div>';
+        return;
+      }
+
+      // 日付ごとにグループ化（新しい日付順）
+      const dateMap = new Map();
+      logs.forEach(l => {
+        if (!dateMap.has(l.date)) dateMap.set(l.date, []);
+        dateMap.get(l.date).push(l);
+      });
+
+      const sortedDates = Array.from(dateMap.keys()).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = sortedDates.map(dateStr => {
+        const dayLogs = dateMap.get(dateStr);
+        const title = formatJapaneseWorkoutTitle(dateStr);
+        const grouped = groupLogsByExercise(dayLogs);
+        const totalVol = dayLogs.reduce((sum, l) => sum + (l.weight * l.reps), 0);
+
+        const exHtml = grouped.map(g => {
+          const badge = g.part ? `<span class="badge">${g.part}</span>` : '';
+          const setsText = g.sets.map(s => `${s.weight}kg ${s.reps}回`).join(' / ');
+          return `
+            <div class="day-ex-row">
+              <div class="day-ex-name">${badge}${g.exercise}</div>
+              <div class="day-ex-sets">${setsText}</div>
             </div>
-            <div style="font-weight:700;">${l.weight}kg × ${l.reps}</div>
+          `;
+        }).join('');
+
+        return `
+          <div class="day-card">
+            <div class="day-card-header">
+              <div>
+                <div class="day-title">${title}</div>
+                <div style="font-size:0.74rem; color:var(--muted);">${grouped.length}種目・${dayLogs.length}セット（総負荷: ${totalVol.toLocaleString()}kg）</div>
+              </div>
+              <button class="btn-sm" style="color:var(--accent); border-color:var(--accent);" onclick="openShareModalByDate('${dateStr}')">共有・画像</button>
+            </div>
+            ${exHtml}
           </div>
         `;
       }).join('');
+    }
+
+    // ==================== 共有・画像生成モーダル ====================
+    function openShareModalByDate(dateStr) {
+      const targetLogs = logs.filter(l => l.date === dateStr);
+      if (targetLogs.length === 0) {
+        alert('共有するトレーニング記録がありません');
+        return;
+      }
+      openShareModal(dateStr, targetLogs, null);
+    }
+
+    function openShareModal(dateStr, targetLogs, durationMin) {
+      const title = formatJapaneseWorkoutTitle(dateStr);
+      const grouped = groupLogsByExercise(targetLogs);
+      const totalVol = targetLogs.reduce((sum, l) => sum + (l.weight * l.reps), 0);
+
+      // テキスト生成（例: 11月23日のトレーニング \n ベンチプレス 60kg 10回 60kg 8回 ...）
+      let lines = [durationMin ? `${title}（${durationMin}分）` : title];
+      grouped.forEach(g => {
+        const setsInline = g.sets.map(s => `${s.weight}kg ${s.reps}回`).join(' ');
+        lines.push(`${g.exercise} ${setsInline}`);
+      });
+      const shareText = lines.join('\n');
+
+      document.getElementById('shareModalTitle').textContent = title;
+      document.getElementById('shareTextArea').value = shareText;
+      currentShareFilename = `workout_${dateStr}.png`;
+
+      // Canvasでリザルト画像を生成
+      generateWorkoutCardImage(title, grouped, totalVol, durationMin, (blob, dataUrl) => {
+        currentShareBlob = blob;
+        document.getElementById('sharePreviewImg').src = dataUrl;
+        document.getElementById('shareModal').classList.remove('hidden');
+      });
+    }
+
+    function generateWorkoutCardImage(title, groupedExercises, totalVol, durationMin, callback) {
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const width = 800;
+      const padding = 48;
+
+      // 事前に行数を計算して高さを決定
+      ctx.font = 'bold 26px sans-serif';
+      let contentHeight = 170; // ヘッダー領域
+      const preparedItems = groupedExercises.map(g => {
+        const setsStr = g.sets.map(s => `${s.weight}kg ${s.reps}回`).join('  /  ');
+        // 長い場合は折り返し行数を計算
+        const maxLineWidth = width - padding * 2 - 20;
+        const words = setsStr.split('  /  ');
+        let wrappedLines = [];
+        let currentLine = '';
+        words.forEach((w, idx) => {
+          const testLine = currentLine ? `${currentLine} / ${w}` : w;
+          if (ctx.measureText(testLine).width > maxLineWidth && currentLine) {
+            wrappedLines.push(currentLine);
+            currentLine = w;
+          } else {
+            currentLine = testLine;
+          }
+        });
+        if (currentLine) wrappedLines.push(currentLine);
+
+        contentHeight += 44 + wrappedLines.length * 34 + 22;
+        return { name: g.exercise, part: g.part, wrappedLines };
+      });
+
+      const height = Math.max(420, contentHeight + 70);
+      canvas.width = width;
+      canvas.height = height;
+
+      // 背景グラデーション
+      const grad = ctx.createLinearGradient(0, 0, width, height);
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(1, '#1e293b');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      // 外枠ライン
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(18, 18, width - 36, height - 36);
+
+      // タイトル
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 38px sans-serif';
+      ctx.fillText(title, padding, 86);
+
+      // サブ情報（時間・総負荷）
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 22px sans-serif';
+      const subParts = [`${groupedExercises.length}種目`, `総負荷量 ${totalVol.toLocaleString()}kg`];
+      if (durationMin) subParts.unshift(`トレーニング時間 ${durationMin}分`);
+      ctx.fillText(subParts.join('  •  '), padding, 126);
+
+      // 区切り線
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padding, 150);
+      ctx.lineTo(width - padding, 150);
+      ctx.stroke();
+
+      // 種目ごとの描画
+      let y = 195;
+      preparedItems.forEach(item => {
+        // 種目名
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 28px sans-serif';
+        const headerLabel = item.part ? `[${item.part}] ${item.name}` : item.name;
+        ctx.fillText(headerLabel, padding, y);
+        y += 38;
+
+        // セット詳細
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '600 24px sans-serif';
+        item.wrappedLines.forEach(line => {
+          ctx.fillText(line, padding + 14, y);
+          y += 34;
+        });
+        y += 18;
+      });
+
+      // フッタークレジット
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('💪 Workout Log', width - padding - 150, height - 36);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      canvas.toBlob(blob => {
+        callback(blob, dataUrl);
+      }, 'image/png');
+    }
+
+    function closeShareModal() {
+      document.getElementById('shareModal').classList.add('hidden');
+    }
+
+    function copyShareText() {
+      const text = document.getElementById('shareTextArea').value;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('トレーニング記録のテキストをコピーしました');
+      });
+    }
+
+    function downloadShareImage() {
+      const img = document.getElementById('sharePreviewImg');
+      if (!img.src) return;
+      const a = document.createElement('a');
+      a.href = img.src;
+      a.download = currentShareFilename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function nativeShare() {
+      const text = document.getElementById('shareTextArea').value;
+      if (navigator.share) {
+        try {
+          if (currentShareBlob) {
+            const file = new File([currentShareBlob], currentShareFilename, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                title: document.getElementById('shareModalTitle').textContent,
+                text: text,
+                files: [file]
+              });
+              return;
+            }
+          }
+          await navigator.share({
+            title: document.getElementById('shareModalTitle').textContent,
+            text: text
+          });
+        } catch (err) {
+          // ユーザーキャンセル時は何もしない
+        }
+      } else {
+        copyShareText();
+      }
     }
 
     // ==================== ルーティン作成・管理の制御 ====================
@@ -876,6 +1353,7 @@
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
       });
       if (tab === 'routines') renderSelectedRoutineOrder();
+      if (tab === 'history') renderDailyHistory();
     }
 
     function exportData() {

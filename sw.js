@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workout-log-v2';
+const CACHE_NAME = 'workout-log-v3';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
@@ -14,7 +14,6 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// オンライン時は最新版を取得し、オフライン時はキャッシュを返す
 self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(e.request)
