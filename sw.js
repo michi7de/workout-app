@@ -1,5 +1,5 @@
-const CACHE_NAME = 'workout-log-v3';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'workout-log-v4';
+const ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
@@ -23,5 +23,15 @@ self.addEventListener('fetch', (e) => {
         return res;
       })
       .catch(() => caches.match(e.request))
+  );
+});
+
+// タイマー通知をタップしたらアプリの画面に戻る
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) =>
+      list.length ? list[0].focus() : self.clients.openWindow('./index.html')
+    )
   );
 });

@@ -3,26 +3,63 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#e4eaf1">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <title>Workout Tracker</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --success: #22c55e;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-      --border: #334155;
+      color-scheme: light;
+      --bg: #e4eaf1;        /* 薄い青系グレー */
+      --card: #f8fafc;
+      --field: #edf1f6;
+      --text: #333;
+      --muted: #596573;
+      --accent: #1b4b7a;    /* 深みのある青 */
+      --on-accent: #fff;
+      --accent-soft: rgba(27, 75, 122, 0.09);
+      --danger: #b23a3a;
+      --border: #cbd5e0;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 100px; max-width: 500px; margin: 0 auto; }
     
+    /* アイコン: Uicons by Flaticon (https://www.flaticon.com/uicons) 使用分のみ抜粋 */
+    @font-face { font-family: "uicons"; src: url(data:font/woff2;base64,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) format("woff2"); }
+    .fi { display: inline-block; font-style: normal; line-height: 1; margin-right: 0.4em; vertical-align: -0.1em; }
+    .fi::before { font-family: "uicons"; font-weight: 400; line-height: 1; display: block; -webkit-font-smoothing: antialiased; }
+    .fi-only { margin-right: 0; }
+    .fi-end { margin: 0 0 0 0.4em; }
+    .fi-sr-gym::before { content: "\f735"; }
+    .fi-sr-flame::before { content: "\f689"; }
+    .fi-sr-play::before { content: "\fa7f"; }
+    .fi-sr-pause::before { content: "\f9fc"; }
+    .fi-sr-stop::before { content: "\fcd2"; }
+    .fi-sr-stopwatch::before { content: "\fcd3"; }
+    .fi-sr-plus::before { content: "\fa8c"; }
+    .fi-sr-minus::before { content: "\f93e"; }
+    .fi-sr-check::before { content: "\f3c0"; }
+    .fi-sr-cross-small::before { content: "\f4ec"; }
+    .fi-sr-trash::before { content: "\fddf"; }
+    .fi-sr-share::before { content: "\fbaf"; }
+    .fi-sr-document::before { content: "\f56e"; }
+    .fi-sr-download::before { content: "\f585"; }
+    .fi-sr-copy::before { content: "\f4d5"; }
+    .fi-sr-list-check::before { content: "\f8b3"; }
+    .fi-sr-time-past::before { content: "\fd82"; }
+    .fi-sr-angle-right::before { content: "\f153"; }
+    .fi-sr-pencil::before { content: "\fa17"; }
+    .fi-sr-bell::before { content: "\f237"; }
+    .fi-sr-calendar::before { content: "\f336"; }
+    .fi-sr-disk::before { content: "\f55e"; }
+    .fi-sr-upload::before { content: "\fe4d"; }
+    .fi-sr-picture::before { content: "\fa5a"; }
+    .fi-sr-add::before { content: "\f11a"; }
+    .fi-sr-smartphone::before { content: "\fc1e"; }
+
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     h1 { font-size: 1.2rem; font-weight: 700; letter-spacing: 0.02em; }
 
@@ -39,13 +76,13 @@
       gap: 10px;
     }
     .session-bar.active {
-      border-color: var(--success);
-      background: rgba(34, 197, 94, 0.08);
+      border-color: var(--accent);
+      background: var(--accent-soft);
     }
     .session-status { font-size: 0.82rem; font-weight: 700; }
     .session-time { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     .btn-session-start {
-      background: var(--accent); color: #0f172a; border: none;
+      background: var(--accent); color: var(--on-accent); border: none;
       padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 800; cursor: pointer;
     }
     .btn-session-end {
@@ -56,32 +93,42 @@
     /* メインタブ */
     .tabs { display: flex; gap: 6px; background: var(--card); padding: 4px; border-radius: 10px; margin-bottom: 12px; }
     .tab { flex: 1; text-align: center; padding: 8px 4px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer; color: var(--muted); transition: 0.2s; }
-    .tab.active { background: var(--accent); color: #0f172a; }
+    .tab.active { background: var(--accent); color: var(--on-accent); }
 
     /* タイマーバー */
     .timer-card {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
+      background: var(--card);
       border: 1px solid var(--accent);
       border-radius: 14px;
-      padding: 12px 16px;
+      padding: 12px 14px;
       margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.15);
+      box-shadow: 0 2px 8px rgba(27, 75, 122, 0.1);
     }
+    .timer-main { flex-wrap: wrap; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .timer-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .timer-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+    .timer-presets .btn-sm { padding: 9px 4px; }
+    .timer-options { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .timer-options label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text); font-size: 0.8rem; cursor: pointer; }
+    .timer-options input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--accent); }
+    .timer-hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; line-height: 1.45; }
     .timer-display { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
-    .timer-display.finished { color: var(--success); animation: pulse 1s infinite; }
+    .timer-display.paused { color: var(--muted); }
+    .timer-display.finished { color: var(--accent); animation: pulse 1s infinite; }
     @keyframes pulse { 50% { opacity: 0.5; } }
     .timer-controls { display: flex; gap: 5px; }
-    .btn-sm { background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .btn-sm { white-space: nowrap; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 6px 9px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
     .btn-sm:active { transform: scale(0.95); }
+    .btn-sm:disabled { opacity: 0.4; cursor: default; transform: none; }
+    .timer-controls .btn-sm { padding: 10px 9px; white-space: nowrap; }
+    @media (max-width: 385px) { .timer-controls .fi { display: none; } }
+    .btn-add { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
     /* カード共通 */
     .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 14px; border: 1px solid var(--border); }
     label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
     select, input, textarea {
-      width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      width: 100%; background: var(--field); border: 1px solid var(--border); color: var(--text);
       padding: 11px; border-radius: 10px; font-size: 0.95rem; font-weight: 600; outline: none;
     }
     select:focus, input:focus, textarea:focus { border-color: var(--accent); }
@@ -90,19 +137,19 @@
     .part-pills { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
     .part-pill {
       flex: 1; text-align: center; padding: 6px 4px; border-radius: 8px; font-size: 0.8rem; font-weight: 700;
-      background: var(--bg); border: 1px solid var(--border); color: var(--muted); cursor: pointer; white-space: nowrap;
+      background: var(--field); border: 1px solid var(--border); color: var(--muted); cursor: pointer; white-space: nowrap;
     }
-    .part-pill.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent); }
+    .part-pill.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
     /* 部位バッジ */
     .badge {
       display: inline-block; padding: 2px 6px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; margin-right: 4px;
-      background: rgba(56, 189, 248, 0.15); color: var(--accent);
+      background: var(--accent-soft); color: var(--accent);
     }
 
     /* 前回記録ボックス */
     .prev-record {
-      background: rgba(56, 189, 248, 0.08);
+      background: var(--accent-soft);
       border-left: 3px solid var(--accent);
       padding: 10px 12px;
       border-radius: 6px;
@@ -117,14 +164,14 @@
     .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .stepper { display: flex; align-items: center; gap: 4px; }
     .stepper button {
-      width: 40px; height: 44px; background: var(--bg); border: 1px solid var(--border);
+      width: 40px; height: 44px; background: var(--field); border: 1px solid var(--border);
       color: var(--text); font-size: 1.2rem; font-weight: bold; border-radius: 10px; cursor: pointer;
     }
     .stepper input { text-align: center; padding: 10px 4px; }
 
     /* メインボタン */
     .btn-primary {
-      width: 100%; background: var(--success); color: #052e16; border: none;
+      width: 100%; background: var(--accent); color: var(--on-accent); border: none;
       padding: 13px; border-radius: 12px; font-size: 1rem; font-weight: 800;
       cursor: pointer; margin-top: 6px; transition: 0.15s;
     }
@@ -141,7 +188,7 @@
 
     /* 日別履歴カード */
     .day-card {
-      background: var(--bg);
+      background: var(--field);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
@@ -149,6 +196,7 @@
     }
     .day-card-header {
       display: flex;
+      gap: 8px;
       justify-content: space-between;
       align-items: center;
       padding-bottom: 8px;
@@ -164,17 +212,17 @@
     /* ルーティンビルダー用 */
     .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .chip {
-      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      background: var(--field); border: 1px solid var(--border); color: var(--text);
       padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 4px;
     }
-    .chip.selected { background: rgba(34, 197, 94, 0.18); border-color: var(--success); color: var(--success); font-weight: 700; }
-    .routine-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-    .routine-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .chip.selected { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .routine-card { background: var(--field); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .routine-header { gap: 8px; flex-wrap: wrap; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .routine-title { font-weight: 700; font-size: 0.95rem; color: var(--accent); }
 
     /* 共有モーダル */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
+      position: fixed; inset: 0; background: rgba(30, 45, 62, 0.6);
       display: flex; align-items: center; justify-content: center;
       padding: 16px; z-index: 1000;
     }
@@ -195,7 +243,7 @@
 <body>
 
   <header>
-    <h1>💪 Workout Log</h1>
+    <h1><span style="color: var(--accent);"><i class="fi fi-sr-gym"></i></span>Workout Log</h1>
     <span id="todayDate" style="font-size: 0.85rem; color: var(--muted);"></span>
   </header>
 
@@ -210,23 +258,34 @@
 
   <!-- レストタイマー -->
   <div class="timer-card">
-    <div>
-      <div style="font-size: 0.72rem; color: var(--muted); font-weight: 600;">REST TIMER</div>
-      <div id="timerDisplay" class="timer-display">01:30</div>
+    <div class="timer-main">
+      <div>
+        <div class="timer-label"><i class="fi fi-sr-stopwatch"></i>レストタイマー</div>
+        <div id="timerDisplay" class="timer-display">01:30</div>
+      </div>
+      <div class="timer-controls">
+        <button id="timerAddBtn" class="btn-sm btn-add" onclick="addTimerSeconds(ADD_SECONDS)" disabled>+30秒</button>
+        <button id="timerPauseBtn" class="btn-sm" onclick="togglePauseTimer()" disabled><i class="fi fi-sr-pause"></i>一時停止</button>
+        <button id="timerStopBtn" class="btn-sm" onclick="stopTimer()" style="color: var(--danger);" disabled><i class="fi fi-sr-stop"></i>停止</button>
+      </div>
     </div>
-    <div class="timer-controls">
-      <button class="btn-sm" onclick="startTimer(60)">60s</button>
-      <button class="btn-sm" onclick="startTimer(90)">90s</button>
-      <button class="btn-sm" onclick="startTimer(120)">120s</button>
-      <button class="btn-sm" onclick="stopTimer()" style="color: var(--danger);">停止</button>
+    <div class="timer-presets">
+      <button class="btn-sm" onclick="startTimer(60)">60秒</button>
+      <button class="btn-sm" onclick="startTimer(90)">90秒</button>
+      <button class="btn-sm" onclick="startTimer(120)">120秒</button>
     </div>
+    <div class="timer-options">
+      <label><input type="checkbox" id="bgModeToggle" onchange="setBgMode(this.checked)">ロック画面に残り時間を表示</label>
+      <button id="notifyBtn" class="btn-sm hidden" style="white-space: nowrap;" onclick="requestNotifyPermission()"><i class="fi fi-sr-bell"></i>通知を許可</button>
+    </div>
+    <div id="bgModeHint" class="timer-hint"></div>
   </div>
 
   <!-- メインタブ -->
   <div class="tabs">
-    <div class="tab active" onclick="switchTab('record')">記録する</div>
-    <div class="tab" onclick="switchTab('routines')">ルーティン</div>
-    <div class="tab" onclick="switchTab('history')">履歴・種目</div>
+    <div class="tab active" onclick="switchTab('record')"><i class="fi fi-sr-pencil"></i>記録する</div>
+    <div class="tab" onclick="switchTab('routines')"><i class="fi fi-sr-list-check"></i>ルーティン</div>
+    <div class="tab" onclick="switchTab('history')"><i class="fi fi-sr-time-past"></i>履歴・種目</div>
   </div>
 
   <!-- ==================== 1. 記録タブ ==================== -->
@@ -237,7 +296,7 @@
         <label>ルーティンから選ぶ（任意）</label>
         <div style="display: flex; gap: 6px;">
           <select id="activeRoutineSelect" onchange="onRoutineSelect()"></select>
-          <button id="nextExBtn" class="btn-sm hidden" style="white-space: nowrap; border-color: var(--accent); color: var(--accent);" onclick="nextRoutineExercise()">次の種目 ➔</button>
+          <button id="nextExBtn" class="btn-sm hidden" style="white-space: nowrap; border-color: var(--accent); color: var(--accent);" onclick="nextRoutineExercise()">次の種目<i class="fi fi-end fi-sr-angle-right"></i></button>
         </div>
       </div>
 
@@ -267,17 +326,17 @@
         <div>
           <label>重量 (kg)</label>
           <div class="stepper">
-            <button onclick="adjustVal('weightInput', -2.5)">-</button>
+            <button aria-label="減らす" onclick="adjustVal('weightInput', -2.5)"><i class="fi fi-only fi-sr-minus"></i></button>
             <input type="number" id="weightInput" step="0.5" value="60" oninput="update1RM()">
-            <button onclick="adjustVal('weightInput', 2.5)">+</button>
+            <button aria-label="増やす" onclick="adjustVal('weightInput', 2.5)"><i class="fi fi-only fi-sr-plus"></i></button>
           </div>
         </div>
         <div>
           <label>回数 (reps)</label>
           <div class="stepper">
-            <button onclick="adjustVal('repsInput', -1)">-</button>
+            <button aria-label="減らす" onclick="adjustVal('repsInput', -1)"><i class="fi fi-only fi-sr-minus"></i></button>
             <input type="number" id="repsInput" value="10" oninput="update1RM()">
-            <button onclick="adjustVal('repsInput', 1)">+</button>
+            <button aria-label="増やす" onclick="adjustVal('repsInput', 1)"><i class="fi fi-only fi-sr-plus"></i></button>
           </div>
         </div>
       </div>
@@ -295,14 +354,14 @@
         </select>
       </div>
 
-      <button class="btn-primary" onclick="logSet()">セット完了＆タイマー開始</button>
+      <button class="btn-primary" onclick="logSet()"><i class="fi fi-sr-check"></i>セット完了＆タイマー開始</button>
     </div>
 
     <!-- 本日のセット一覧 -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <label style="margin:0;" id="todayWorkoutHeading">本日のワークアウト</label>
-        <button class="btn-sm" style="color:var(--accent); border-color:var(--accent);" onclick="openShareModalByDate(getTodayStr())">共有・保存</button>
+        <button class="btn-sm" style="color:var(--accent); border-color:var(--accent);" onclick="openShareModalByDate(getTodayStr())"><i class="fi fi-sr-share"></i>共有・保存</button>
       </div>
       <div id="todayLogs"></div>
     </div>
@@ -324,13 +383,13 @@
       </div>
       <div id="builderExerciseChips" class="chip-list" style="margin-bottom: 12px;"></div>
 
-      <div style="background: var(--bg); padding: 10px; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border);">
+      <div style="background: var(--field); padding: 10px; border-radius: 10px; margin-bottom: 10px; border: 1px solid var(--border);">
         <div style="font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600;">選択中のメニュー順番（タップで削除）</div>
         <div id="selectedRoutineOrder" style="font-size: 0.85rem; color: var(--text);">未選択</div>
       </div>
 
       <div style="display: flex; gap: 8px;">
-        <button class="btn-primary" style="margin-top:0;" onclick="saveRoutine()">ルーティンを保存</button>
+        <button class="btn-primary" style="margin-top:0;" onclick="saveRoutine()"><i class="fi fi-sr-disk"></i>ルーティンを保存</button>
         <button id="cancelEditRoutineBtn" class="btn-sm hidden" onclick="resetRoutineForm()">キャンセル</button>
       </div>
     </div>
@@ -361,7 +420,7 @@
         </select>
         <input type="text" id="newExerciseName" placeholder="種目名を入力">
       </div>
-      <button class="btn-sm" style="width: 100%; background: var(--accent); color: #0f172a; padding: 10px; font-size: 0.9rem;" onclick="addExercise()">種目を追加する</button>
+      <button class="btn-sm" style="width: 100%; background: var(--accent); color: var(--on-accent); padding: 10px; font-size: 0.9rem;" onclick="addExercise()"><i class="fi fi-sr-add"></i>種目を追加する</button>
     </div>
 
     <div class="card">
@@ -379,10 +438,11 @@
     <div class="card">
       <label>全データバックアップ（JSON）</label>
       <div style="display: flex; gap: 8px; margin-top: 8px;">
-        <button class="btn-sm" style="flex:1;" onclick="exportData()">データをコピー</button>
-        <button class="btn-sm" style="flex:1;" onclick="importData()">データを復元</button>
+        <button class="btn-sm" style="flex:1;" onclick="exportData()"><i class="fi fi-sr-copy"></i>データをコピー</button>
+        <button class="btn-sm" style="flex:1;" onclick="importData()"><i class="fi fi-sr-upload"></i>データを復元</button>
       </div>
     </div>
+    <div style="text-align:center; font-size:0.72rem; color:var(--muted);">Uicons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener" style="color:var(--accent);">Flaticon</a></div>
   </div>
 
   <!-- ==================== 共有・リザルトモーダル ==================== -->
@@ -390,19 +450,19 @@
     <div class="modal-content">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <strong id="shareModalTitle" style="font-size:1rem; color:var(--accent);">トレーニング記録の共有</strong>
-        <button class="btn-sm" onclick="closeShareModal()">✕ 閉じる</button>
+        <button class="btn-sm" onclick="closeShareModal()"><i class="fi fi-sr-cross-small"></i>閉じる</button>
       </div>
 
       <label>テキスト形式（コピーしてLINE・メモに貼付）</label>
       <textarea id="shareTextArea" rows="6" readonly style="font-size:0.84rem; line-height:1.5; margin-bottom:8px;"></textarea>
-      <button class="btn-sm" style="width:100%; background:var(--accent); color:#0f172a; padding:10px; font-size:0.88rem; margin-bottom:14px;" onclick="copyShareText()">📋 テキストをコピー</button>
+      <button class="btn-sm" style="width:100%; background:var(--accent); color:var(--on-accent); padding:10px; font-size:0.88rem; margin-bottom:14px;" onclick="copyShareText()"><i class="fi fi-sr-copy"></i>テキストをコピー</button>
 
       <label>画像形式プレビュー</label>
       <img id="sharePreviewImg" class="preview-img" alt="Workout Summary">
 
       <div class="share-btn-grid">
-        <button class="btn-sm" style="padding:10px; font-size:0.85rem;" onclick="downloadShareImage()">💾 画像を保存</button>
-        <button class="btn-sm" style="padding:10px; font-size:0.85rem; background:var(--success); color:#052e16; border:none;" onclick="nativeShare()">📤 アプリで共有</button>
+        <button class="btn-sm" style="padding:10px; font-size:0.85rem;" onclick="downloadShareImage()"><i class="fi fi-sr-download"></i>画像を保存</button>
+        <button class="btn-sm" style="padding:10px; font-size:0.85rem; background:var(--accent); color:var(--on-accent); border:none;" onclick="nativeShare()"><i class="fi fi-sr-share"></i>アプリで共有</button>
       </div>
     </div>
   </div>
@@ -519,8 +579,6 @@
     let managePartFilter = '胸';
     let draftRoutineExercises = [];
     let editingRoutineId = null;
-    let timerInterval = null;
-    let remainingSeconds = 90;
     let sessionTicker = null;
     let currentShareBlob = null;
     let currentShareFilename = 'workout.png';
@@ -549,6 +607,7 @@
       document.getElementById('todayDate').textContent = `${now.getMonth()+1}/${now.getDate()} (${['日','月','火','水','木','金','土'][now.getDay()]})`;
       document.getElementById('todayWorkoutHeading').textContent = `${now.getMonth()+1}月${now.getDate()}日のトレーニング`;
 
+      restoreTimer();
       updateSessionUI();
       renderRoutineDropdown();
       renderExerciseDropdown();
@@ -632,9 +691,9 @@
 
       if (activeSession) {
         bar.classList.add('active');
-        statusText.textContent = '🔥 トレーニング実施中';
-        statusText.style.color = 'var(--success)';
-        btn.textContent = '終了して共有';
+        statusText.innerHTML = '<i class="fi fi-sr-flame"></i>トレーニング実施中';
+        statusText.style.color = 'var(--accent)';
+        btn.innerHTML = '<i class="fi fi-sr-stop"></i>終了して共有';
         btn.className = 'btn-session-end';
 
         const tick = () => {
@@ -655,7 +714,7 @@
         statusText.textContent = 'トレーニング待機中';
         statusText.style.color = 'var(--text)';
         elapsedText.textContent = '「開始」を押すと時間とログを計測します';
-        btn.textContent = '開始';
+        btn.innerHTML = '<i class="fi fi-sr-play"></i>開始';
         btn.className = 'btn-session-start';
       }
     }
@@ -860,7 +919,7 @@
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
                 <span style="font-weight:800; font-size:1rem;">${l.weight}kg × ${l.reps}回</span>
-                <button class="btn-del" onclick="deleteLog(${l.id})">✕</button>
+                <button class="btn-del" onclick="deleteLog(${l.id})" aria-label="削除"><i class="fi fi-only fi-sr-trash"></i></button>
               </div>
             </div>
           `;
@@ -924,10 +983,10 @@
           <div class="day-card">
             <div class="day-card-header">
               <div>
-                <div class="day-title">${title}</div>
+                <div class="day-title"><i class="fi fi-sr-calendar"></i>${title}</div>
                 <div style="font-size:0.74rem; color:var(--muted);">${grouped.length}種目・${dayLogs.length}セット（総負荷: ${totalVol.toLocaleString()}kg）</div>
               </div>
-              <button class="btn-sm" style="color:var(--accent); border-color:var(--accent);" onclick="openShareModalByDate('${dateStr}')">共有・画像</button>
+              <button class="btn-sm" style="color:var(--accent); border-color:var(--accent);" onclick="openShareModalByDate('${dateStr}')"><i class="fi fi-sr-share"></i>共有・画像</button>
             </div>
             ${exHtml}
           </div>
@@ -1007,30 +1066,30 @@
 
       // 背景グラデーション
       const grad = ctx.createLinearGradient(0, 0, width, height);
-      grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(1, '#1e293b');
+      grad.addColorStop(0, '#f8fafc');
+      grad.addColorStop(1, '#e4eaf1');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
 
       // 外枠ライン
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = '#1b4b7a';
       ctx.lineWidth = 4;
       ctx.strokeRect(18, 18, width - 36, height - 36);
 
       // タイトル
-      ctx.fillStyle = '#38bdf8';
+      ctx.fillStyle = '#1b4b7a';
       ctx.font = 'bold 38px sans-serif';
       ctx.fillText(title, padding, 86);
 
       // サブ情報（時間・総負荷）
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = '#596573';
       ctx.font = '600 22px sans-serif';
       const subParts = [`${groupedExercises.length}種目`, `総負荷量 ${totalVol.toLocaleString()}kg`];
       if (durationMin) subParts.unshift(`トレーニング時間 ${durationMin}分`);
       ctx.fillText(subParts.join('  •  '), padding, 126);
 
       // 区切り線
-      ctx.strokeStyle = '#334155';
+      ctx.strokeStyle = '#cbd5e0';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(padding, 150);
@@ -1041,14 +1100,14 @@
       let y = 195;
       preparedItems.forEach(item => {
         // 種目名
-        ctx.fillStyle = '#f8fafc';
+        ctx.fillStyle = '#333333';
         ctx.font = 'bold 28px sans-serif';
         const headerLabel = item.part ? `[${item.part}] ${item.name}` : item.name;
         ctx.fillText(headerLabel, padding, y);
         y += 38;
 
         // セット詳細
-        ctx.fillStyle = '#38bdf8';
+        ctx.fillStyle = '#1b4b7a';
         ctx.font = '600 24px sans-serif';
         item.wrappedLines.forEach(line => {
           ctx.fillText(line, padding + 14, y);
@@ -1058,9 +1117,11 @@
       });
 
       // フッタークレジット
-      ctx.fillStyle = '#64748b';
+      ctx.fillStyle = '#596573';
       ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('💪 Workout Log', width - padding - 150, height - 36);
+      ctx.fillText('Workout Log', width - padding - 118, height - 36);
+      ctx.font = '22px uicons';
+      ctx.fillText('\uf735', width - padding - 150, height - 34);
 
       const dataUrl = canvas.toDataURL('image/png');
       canvas.toBlob(blob => {
@@ -1131,7 +1192,7 @@
       const filtered = exercises.filter(e => e.part === builderPartFilter);
       container.innerHTML = filtered.map(ex => {
         const isSelected = draftRoutineExercises.includes(ex.name);
-        return `<div class="chip ${isSelected ? 'selected' : ''}" onclick="toggleDraftExercise('${ex.name}')">${isSelected ? '✓ ' : '+ '}${ex.name}</div>`;
+        return `<div class="chip ${isSelected ? 'selected' : ''}" onclick="toggleDraftExercise('${ex.name}')">${isSelected ? '<i class="fi fi-sr-check"></i>' : '<i class="fi fi-sr-plus"></i>'}${ex.name}</div>`;
       }).join('');
     }
 
@@ -1154,7 +1215,7 @@
       }
       box.innerHTML = draftRoutineExercises.map((name, i) => `
         <span class="chip selected" style="display:inline-flex; margin: 2px 4px 2px 0;" onclick="toggleDraftExercise('${name}')">
-          ${i + 1}. ${name} ✕
+          ${i + 1}. ${name}<i class="fi fi-end fi-sr-cross-small"></i>
         </span>
       `).join('');
     }
@@ -1233,9 +1294,9 @@
           <div class="routine-header">
             <div class="routine-title">${r.name}</div>
             <div style="display:flex; gap:6px;">
-              <button class="btn-sm" onclick="useRoutineNow(${r.id})">開始</button>
-              <button class="btn-sm" onclick="editRoutine(${r.id})">編集</button>
-              <button class="btn-sm" style="color:var(--danger);" onclick="deleteRoutine(${r.id})">削除</button>
+              <button class="btn-sm" onclick="useRoutineNow(${r.id})"><i class="fi fi-sr-play"></i>開始</button>
+              <button class="btn-sm" onclick="editRoutine(${r.id})"><i class="fi fi-sr-pencil"></i>編集</button>
+              <button class="btn-sm" style="color:var(--danger);" onclick="deleteRoutine(${r.id})"><i class="fi fi-sr-trash"></i>削除</button>
             </div>
           </div>
           <div style="font-size:0.8rem; color:var(--muted); line-height:1.5;">
@@ -1299,51 +1360,414 @@
       renderManageExercises();
     }
 
-    // ==================== タイマー・タブ・バックアップ ====================
-    function startTimer(sec) {
-      stopTimer();
-      remainingSeconds = sec;
-      const display = document.getElementById('timerDisplay');
-      display.classList.remove('finished');
-      updateTimerDisplay();
+    // ==================== レストタイマー ====================
+    // 残り時間は「終了時刻 - 現在時刻」で毎回計算する。
+    // スリープやバックグラウンドで画面の更新が止まっても、時間はずれない。
+    const TIMER_KEY = 'wt_timer';
+    const BG_MODE_KEY = 'wt_timer_bg';
+    const ADD_SECONDS = 30;
+    const LATE_ALARM_LIMIT_MS = 10000; // 終了からこれ以上遅れて気づいた場合は音を鳴らさない
 
-      timerInterval = setInterval(() => {
-        remainingSeconds--;
-        if (remainingSeconds <= 0) {
-          stopTimer();
-          display.textContent = "00:00";
-          display.classList.add('finished');
-          if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
-          playBeep();
-        } else {
-          updateTimerDisplay();
-        }
-      }, 1000);
+    let timer = null; // { state: 'running' | 'paused', endAt, remainingMs, totalMs }
+    let timerTicker = null;
+    let timerFinished = false;
+    let idleSeconds = 90;
+    let bgMode = localStorage.getItem(BG_MODE_KEY) !== 'off';
+    let lastNotifiedSec = null;
+
+    // ---------- アラーム音「ピピピッ、ピピピッ」 ----------
+    const ALARM = { groups: 2, groupInterval: 0.62, beeps: 3, beepInterval: 0.125, beepLength: 0.08, freq: 2000 };
+    const ALARM_LENGTH = ALARM.groupInterval * (ALARM.groups - 1) + ALARM.beepInterval * ALARM.beeps + 0.25;
+
+    // t 秒時点の波形（-1〜1）
+    function alarmWave(t) {
+      const group = Math.floor(t / ALARM.groupInterval);
+      if (group >= ALARM.groups) return 0;
+      const inGroup = t - group * ALARM.groupInterval;
+      const beep = Math.floor(inGroup / ALARM.beepInterval);
+      if (beep >= ALARM.beeps) return 0;
+      const inBeep = inGroup - beep * ALARM.beepInterval;
+      if (inBeep >= ALARM.beepLength) return 0;
+      const fade = Math.min(1, inBeep / 0.004, (ALARM.beepLength - inBeep) / 0.004);
+      const p = 2 * Math.PI * ALARM.freq * inBeep;
+      return fade * (0.7 * Math.sin(p) + 0.22 * Math.sin(3 * p));
     }
 
-    function stopTimer() {
-      if (timerInterval) clearInterval(timerInterval);
-      timerInterval = null;
-    }
-
-    function updateTimerDisplay() {
-      const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
-      const s = String(remainingSeconds % 60).padStart(2, '0');
-      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
-    }
-
-    function playBeep() {
+    let beepCtx = null;
+    // スマホでは、タップ操作の中で一度有効にしておかないと後から音を鳴らせない
+    function unlockBeep() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.25);
+        if (!beepCtx) beepCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (beepCtx.state !== 'running') beepCtx.resume().catch(() => {});
       } catch (e) {}
     }
 
+    async function playBeep() {
+      try {
+        unlockBeep();
+        if (beepCtx.state !== 'running') await beepCtx.resume();
+        const rate = beepCtx.sampleRate;
+        const buf = beepCtx.createBuffer(1, Math.ceil(rate * ALARM_LENGTH), rate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = alarmWave(i / rate);
+        const src = beepCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(beepCtx.destination);
+        src.start();
+      } catch (e) {}
+    }
+
+    // ---------- バックグラウンド用の音声 ----------
+    // 「聞こえない音 × 残り時間 + アラーム音」を1本の音声として再生する。
+    // 音声の再生は画面ロック中も続くので、時間どおりにアラームが鳴り、
+    // ロック画面と通知領域のプレーヤーに残り時間を表示できる。
+    const bgAudio = {
+      el: new Audio(),
+      url: null,
+      alarmAt: 0,
+
+      buildWav(sec) {
+        const rate = 16000;
+        const silent = Math.round(rate * sec);
+        const total = silent + Math.ceil(rate * ALARM_LENGTH);
+        const buffer = new ArrayBuffer(44 + total * 2);
+        const v = new DataView(buffer);
+        const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        str(0, 'RIFF'); v.setUint32(4, 36 + total * 2, true); str(8, 'WAVEfmt ');
+        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
+        v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+        str(36, 'data'); v.setUint32(40, total * 2, true);
+        const pcm = new Int16Array(buffer, 44);
+        // 完全な無音だとブラウザが「再生していない」とみなすため、耳に聞こえない小さな低音を入れる
+        const period = 400; // 40Hz
+        for (let i = 0; i < period && i < silent; i++) pcm[i] = Math.round(33 * Math.sin(2 * Math.PI * i / period));
+        for (let filled = period; filled < silent; filled *= 2) {
+          pcm.copyWithin(filled, 0, Math.min(filled, silent - filled));
+        }
+        for (let i = silent; i < total; i++) pcm[i] = Math.round(32767 * 0.95 * alarmWave((i - silent) / rate));
+        return new Blob([buffer], { type: 'audio/wav' });
+      },
+
+      start(remainingMs) {
+        this.alarmAt = remainingMs / 1000;
+        const oldUrl = this.url;
+        this.url = URL.createObjectURL(this.buildWav(this.alarmAt));
+        this.el.src = this.url;
+        if (oldUrl) URL.revokeObjectURL(oldUrl);
+        this.el.play().catch(() => {});
+      },
+
+      stop() {
+        this.el.pause();
+        if (!this.url) return;
+        this.el.removeAttribute('src');
+        this.el.load();
+        URL.revokeObjectURL(this.url);
+        this.url = null;
+      },
+
+      isPlaying() { return !!this.url && !this.el.paused && !this.el.ended; },
+
+      // この音声自身がアラームを鳴らせる位置にいるか
+      willRingNow() { return !!this.url && (this.isPlaying() || this.el.ended) && this.el.currentTime >= this.alarmAt - 1; }
+    };
+    // 画面の更新処理が間引かれる状況でも、再生中の音声イベントで表示を更新する
+    bgAudio.el.addEventListener('timeupdate', () => tickTimer());
+    bgAudio.el.addEventListener('playing', () => syncMediaPosition());
+    bgAudio.el.addEventListener('ended', () => {
+      tickTimer();
+      if (!timer) { bgAudio.stop(); clearMediaSession(); }
+    });
+
+    // iPhone向け: 音の扱いを指定（対応ブラウザのみ）
+    function applyAudioSession() {
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = bgMode ? 'playback' : 'transient';
+      } catch (e) {}
+    }
+
+    // ---------- ロック画面・通知領域の表示 ----------
+    function setMediaTitle(title) {
+      if (!('mediaSession' in navigator) || !window.MediaMetadata) return;
+      const ms = navigator.mediaSession;
+      if (ms.metadata) {
+        if (ms.metadata.title !== title) ms.metadata.title = title;
+        return;
+      }
+      ms.metadata = new MediaMetadata({
+        title,
+        artist: 'レストタイマー',
+        album: 'Workout Log',
+        artwork: [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }]
+      });
+    }
+
+    function setupMediaActions() {
+      if (!('mediaSession' in navigator)) return;
+      const actions = {
+        play: resumeTimer,
+        pause: pauseTimer,
+        stop: stopTimer,
+        seekforward: () => addTimerSeconds(ADD_SECONDS)
+      };
+      Object.entries(actions).forEach(([name, fn]) => {
+        try { navigator.mediaSession.setActionHandler(name, () => fn()); } catch (e) {}
+      });
+    }
+
+    function syncMediaPosition() {
+      if (!timer || !bgAudio.url || !('mediaSession' in navigator)) return;
+      try {
+        const duration = timer.totalMs / 1000;
+        const position = Math.min(duration, Math.max(0, duration - getRemainingMs() / 1000));
+        navigator.mediaSession.setPositionState({ duration, position, playbackRate: 1 });
+        navigator.mediaSession.playbackState = timer.state === 'running' ? 'playing' : 'paused';
+      } catch (e) {}
+    }
+
+    function clearMediaSession() {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = null;
+        navigator.mediaSession.playbackState = 'none';
+        navigator.mediaSession.setPositionState();
+      } catch (e) {}
+    }
+
+    // ---------- 通知 ----------
+    function canNotify() {
+      return 'Notification' in window && Notification.permission === 'granted' && 'serviceWorker' in navigator;
+    }
+
+    async function showTimerNotification(title, options) {
+      if (!canNotify()) return;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        await reg.showNotification(title, { tag: 'wt-timer', icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', ...options });
+      } catch (e) {}
+    }
+
+    async function closeTimerNotification() {
+      lastNotifiedSec = null;
+      if (!canNotify()) return;
+      try {
+        const reg = await navigator.serviceWorker.ready;
+        (await reg.getNotifications({ tag: 'wt-timer' })).forEach(n => n.close());
+      } catch (e) {}
+    }
+
+    // 音声プレーヤー側に残り時間が出ていないときだけ、通知で残り時間を知らせる
+    function updateProgressNotification() {
+      if (!document.hidden || !timer || timer.state !== 'running' || bgAudio.isPlaying()) return;
+      const sec = getRemainingSec();
+      if (sec === lastNotifiedSec) return;
+      lastNotifiedSec = sec;
+      const end = new Date(timer.endAt).toTimeString().slice(0, 8);
+      showTimerNotification(`残り ${formatClock(sec)}`, { body: `${end} にレスト終了`, silent: true });
+    }
+
+    async function requestNotifyPermission() {
+      const result = await Notification.requestPermission();
+      if (result === 'denied') alert('通知がブロックされています。ブラウザの設定から許可できます。');
+      renderTimerOptions();
+    }
+
+    // ---------- タイマー本体 ----------
+    function getRemainingMs() {
+      if (!timer) return 0;
+      return Math.max(0, timer.state === 'running' ? timer.endAt - Date.now() : timer.remainingMs);
+    }
+    function getRemainingSec() { return Math.ceil(getRemainingMs() / 1000); }
+
+    function formatClock(sec) {
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function persistTimer() {
+      if (timer) localStorage.setItem(TIMER_KEY, JSON.stringify(timer));
+      else localStorage.removeItem(TIMER_KEY);
+    }
+
+    // 残り時間が変わったとき（開始・追加・再開）に、表示と音声を合わせ直す
+    function runTimer() {
+      timerFinished = false;
+      persistTimer();
+      if (timerTicker) clearInterval(timerTicker);
+      timerTicker = setInterval(tickTimer, 250);
+      unlockBeep();
+      if (bgMode) bgAudio.start(getRemainingMs());
+      renderTimer();
+      syncMediaPosition();
+    }
+
+    function startTimer(sec) {
+      idleSeconds = sec;
+      timer = { state: 'running', endAt: Date.now() + sec * 1000, remainingMs: sec * 1000, totalMs: sec * 1000 };
+      closeTimerNotification();
+      runTimer();
+    }
+
+    function addTimerSeconds(sec) {
+      if (!timer) return;
+      timer.totalMs += sec * 1000;
+      if (timer.state === 'running') {
+        timer.endAt += sec * 1000;
+        runTimer();
+      } else {
+        timer.remainingMs += sec * 1000;
+        persistTimer();
+        renderTimer();
+        syncMediaPosition();
+      }
+    }
+
+    function pauseTimer() {
+      if (!timer || timer.state !== 'running') return;
+      timer.remainingMs = getRemainingMs();
+      timer.state = 'paused';
+      persistTimer();
+      if (timerTicker) clearInterval(timerTicker);
+      timerTicker = null;
+      bgAudio.el.pause();
+      renderTimer();
+      syncMediaPosition();
+    }
+
+    function resumeTimer() {
+      if (!timer || timer.state !== 'paused') return;
+      timer.endAt = Date.now() + timer.remainingMs;
+      timer.state = 'running';
+      runTimer();
+    }
+
+    function togglePauseTimer() {
+      if (!timer) return;
+      if (timer.state === 'running') pauseTimer(); else resumeTimer();
+    }
+
+    function clearTimerState() {
+      if (timerTicker) clearInterval(timerTicker);
+      timerTicker = null;
+      timer = null;
+      persistTimer();
+    }
+
+    function stopTimer() {
+      clearTimerState();
+      timerFinished = false;
+      bgAudio.stop();
+      clearMediaSession();
+      closeTimerNotification();
+      renderTimer();
+    }
+
+    function finishTimer() {
+      const lateMs = Date.now() - timer.endAt;
+      const ringing = bgAudio.willRingNow();
+      clearTimerState();
+      timerFinished = true;
+      renderTimer();
+
+      if (ringing) {
+        setMediaTitle('レスト終了');
+      } else {
+        bgAudio.stop();
+        clearMediaSession();
+        if (lateMs < LATE_ALARM_LIMIT_MS) playBeep();
+      }
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 100, 300, 100, 50, 100, 50, 100]);
+      if (document.hidden) {
+        showTimerNotification('レスト終了', { body: '次のセットを始めましょう', renotify: true, vibrate: [100, 50, 100, 50, 100, 300, 100, 50, 100, 50, 100] });
+      }
+    }
+
+    function tickTimer() {
+      if (!timer || timer.state !== 'running') return;
+      if (getRemainingMs() <= 0) { finishTimer(); return; }
+      renderTimer();
+      updateProgressNotification();
+    }
+
+    function renderTimer() {
+      const display = document.getElementById('timerDisplay');
+      const sec = timer ? getRemainingSec() : (timerFinished ? 0 : idleSeconds);
+      const clock = formatClock(sec);
+      display.textContent = clock;
+      display.classList.toggle('finished', timerFinished);
+      display.classList.toggle('paused', !!timer && timer.state === 'paused');
+
+      const paused = !!timer && timer.state === 'paused';
+      ['timerAddBtn', 'timerPauseBtn', 'timerStopBtn'].forEach(id => {
+        document.getElementById(id).disabled = !timer;
+      });
+      const pauseHtml = paused ? '<i class="fi fi-sr-play"></i>再開' : '<i class="fi fi-sr-pause"></i>一時停止';
+      const pauseBtn = document.getElementById('timerPauseBtn');
+      if (pauseBtn.dataset.paused !== String(paused)) {
+        pauseBtn.innerHTML = pauseHtml;
+        pauseBtn.dataset.paused = String(paused);
+      }
+
+      document.title = timer ? `${paused ? '停止中' : '残り'} ${clock} | Workout` : (timerFinished ? 'レスト終了 | Workout' : 'Workout Tracker');
+      if (timer && bgAudio.url) setMediaTitle(`${paused ? '一時停止中 残り' : '残り'} ${clock}`);
+    }
+
+    function renderTimerOptions() {
+      document.getElementById('bgModeToggle').checked = bgMode;
+      document.getElementById('bgModeHint').textContent = bgMode
+        ? 'タイマー中は、他のアプリの音楽が止まります'
+        : '音楽は止まりませんが、画面ロック中は終了音が鳴らないことがあります';
+      const askable = 'Notification' in window && 'serviceWorker' in navigator && Notification.permission === 'default';
+      document.getElementById('notifyBtn').classList.toggle('hidden', !askable);
+    }
+
+    function setBgMode(on) {
+      bgMode = on;
+      localStorage.setItem(BG_MODE_KEY, on ? 'on' : 'off');
+      applyAudioSession();
+      renderTimerOptions();
+      if (!on) {
+        bgAudio.stop();
+        clearMediaSession();
+      } else if (timer && timer.state === 'running') {
+        runTimer();
+      }
+    }
+
+    // ページが再読み込みされても、動作中だったタイマーを引き継ぐ
+    function restoreTimer() {
+      applyAudioSession();
+      setupMediaActions();
+      renderTimerOptions();
+      try { timer = JSON.parse(localStorage.getItem(TIMER_KEY)); } catch (e) { timer = null; }
+      if (timer && timer.state === 'running') {
+        if (timer.endAt <= Date.now()) {
+          clearTimerState();
+          timerFinished = true;
+        } else {
+          timerTicker = setInterval(tickTimer, 250);
+          // 音声は、画面に触れるまで再生できない（ブラウザの制限）
+          document.addEventListener('click', () => {
+            if (!timer || timer.state !== 'running') return;
+            unlockBeep();
+            if (bgMode && !bgAudio.isPlaying()) bgAudio.start(getRemainingMs());
+          }, { once: true });
+        }
+      }
+      renderTimer();
+    }
+
+    // 画面に戻ってきたら、すぐに正しい時間へ更新する
+    function onReturnToApp() {
+      if (document.hidden) { updateProgressNotification(); return; }
+      tickTimer();
+      closeTimerNotification();
+      updateSessionUI();
+    }
+    document.addEventListener('visibilitychange', onReturnToApp);
+    window.addEventListener('pageshow', onReturnToApp);
+
+    // ==================== タブ・バックアップ ====================
     function switchTab(tab) {
       const tabs = ['record', 'routines', 'history'];
       document.querySelectorAll('.tabs .tab').forEach((el, idx) => {
