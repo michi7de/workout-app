@@ -81,11 +81,11 @@
     }
     .session-status { font-size: 0.82rem; font-weight: 700; }
     .session-time { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .btn-session-start {
+    .btn-session-start { white-space: nowrap; flex-shrink: 0;
       background: var(--accent); color: var(--on-accent); border: none;
       padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 800; cursor: pointer;
     }
-    .btn-session-end {
+    .btn-session-end { white-space: nowrap; flex-shrink: 0;
       background: var(--danger); color: #fff; border: none;
       padding: 8px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 800; cursor: pointer;
     }
@@ -109,9 +109,7 @@
     .timer-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
     .timer-presets .btn-sm { padding: 9px 4px; }
     .timer-options { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
-    .timer-options label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text); font-size: 0.8rem; cursor: pointer; }
-    .timer-options input { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--accent); }
-    .timer-hint { font-size: 0.72rem; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+    .timer-hint { font-size: 0.72rem; color: var(--muted); line-height: 1.45; }
     .timer-display { font-size: 2rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
     .timer-display.paused { color: var(--muted); }
     .timer-display.finished { color: var(--accent); animation: pulse 1s infinite; }
@@ -274,11 +272,10 @@
       <button class="btn-sm" onclick="startTimer(90)">90秒</button>
       <button class="btn-sm" onclick="startTimer(120)">120秒</button>
     </div>
-    <div class="timer-options">
-      <label><input type="checkbox" id="bgModeToggle" onchange="setBgMode(this.checked)">ロック画面に残り時間を表示</label>
-      <button id="notifyBtn" class="btn-sm hidden" style="white-space: nowrap;" onclick="requestNotifyPermission()"><i class="fi fi-sr-bell"></i>通知を許可</button>
+    <div id="notifyRow" class="timer-options hidden">
+      <span class="timer-hint">画面ロック中の終了を通知でも受け取れます</span>
+      <button class="btn-sm" onclick="requestNotifyPermission()"><i class="fi fi-sr-bell"></i>通知を許可</button>
     </div>
-    <div id="bgModeHint" class="timer-hint"></div>
   </div>
 
   <!-- メインタブ -->
@@ -1364,19 +1361,16 @@
     // 残り時間は「終了時刻 - 現在時刻」で毎回計算する。
     // スリープやバックグラウンドで画面の更新が止まっても、時間はずれない。
     const TIMER_KEY = 'wt_timer';
-    const BG_MODE_KEY = 'wt_timer_bg';
     const ADD_SECONDS = 30;
     const LATE_ALARM_LIMIT_MS = 10000; // 終了からこれ以上遅れて気づいた場合は音を鳴らさない
 
-    let timer = null; // { state: 'running' | 'paused', endAt, remainingMs, totalMs }
+    let timer = null; // { state: 'running' | 'paused', endAt, remainingMs }
     let timerTicker = null;
     let timerFinished = false;
     let idleSeconds = 90;
-    let bgMode = localStorage.getItem(BG_MODE_KEY) !== 'off';
-    let lastNotifiedSec = null;
 
     // ---------- アラーム音「ピピピッ、ピピピッ」 ----------
-    const ALARM = { groups: 2, groupInterval: 0.62, beeps: 3, beepInterval: 0.125, beepLength: 0.08, freq: 2000 };
+    const ALARM = { groups: 2, groupInterval: 0.62, beeps: 3, beepInterval: 0.125, beepLength: 0.08, freq: 1250 };
     const ALARM_LENGTH = ALARM.groupInterval * (ALARM.groups - 1) + ALARM.beepInterval * ALARM.beeps + 0.25;
 
     // t 秒時点の波形（-1〜1）
@@ -1393,147 +1387,99 @@
       return fade * (0.7 * Math.sin(p) + 0.22 * Math.sin(3 * p));
     }
 
-    let beepCtx = null;
-    // スマホでは、タップ操作の中で一度有効にしておかないと後から音を鳴らせない
-    function unlockBeep() {
-      try {
-        if (!beepCtx) beepCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (beepCtx.state !== 'running') beepCtx.resume().catch(() => {});
-      } catch (e) {}
-    }
+    // ---------- アラームの再生 ----------
+    // 開始時に、終了時刻に合わせてアラームを予約しておく。画面の更新が止まっても予約した音は鳴る。
+    // <audio> 要素や Media Session は、他のアプリの音楽を止めてしまうため使わない。
+    const alarmAudio = {
+      ctx: null,
+      ring: null,
+      ringAt: 0,
 
-    async function playBeep() {
-      try {
-        unlockBeep();
-        if (beepCtx.state !== 'running') await beepCtx.resume();
-        const rate = beepCtx.sampleRate;
-        const buf = beepCtx.createBuffer(1, Math.ceil(rate * ALARM_LENGTH), rate);
-        const data = buf.getChannelData(0);
-        for (let i = 0; i < data.length; i++) data[i] = alarmWave(i / rate);
-        const src = beepCtx.createBufferSource();
-        src.buffer = buf;
-        src.connect(beepCtx.destination);
-        src.start();
-      } catch (e) {}
-    }
+      // スマホでは、タップ操作の中で用意しないと音を鳴らせない
+      open() {
+        this.close();
+        try {
+          if (navigator.audioSession) navigator.audioSession.type = 'ambient'; // iPhone向け: 他のアプリの音と混ぜる
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          this.wake();
+        } catch (e) { this.ctx = null; }
+      },
 
-    // ---------- バックグラウンド用の音声 ----------
-    // 「聞こえない音 × 残り時間 + アラーム音」を1本の音声として再生する。
-    // 音声の再生は画面ロック中も続くので、時間どおりにアラームが鳴り、
-    // ロック画面と通知領域のプレーヤーに残り時間を表示できる。
-    const bgAudio = {
-      el: new Audio(),
-      url: null,
-      alarmAt: 0,
-
-      buildWav(sec) {
-        const rate = 16000;
-        const silent = Math.round(rate * sec);
-        const total = silent + Math.ceil(rate * ALARM_LENGTH);
-        const buffer = new ArrayBuffer(44 + total * 2);
-        const v = new DataView(buffer);
-        const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-        str(0, 'RIFF'); v.setUint32(4, 36 + total * 2, true); str(8, 'WAVEfmt ');
-        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-        v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true);
-        v.setUint16(32, 2, true); v.setUint16(34, 16, true);
-        str(36, 'data'); v.setUint32(40, total * 2, true);
-        const pcm = new Int16Array(buffer, 44);
-        // 完全な無音だとブラウザが「再生していない」とみなすため、耳に聞こえない小さな低音を入れる
-        const period = 400; // 40Hz
-        for (let i = 0; i < period && i < silent; i++) pcm[i] = Math.round(33 * Math.sin(2 * Math.PI * i / period));
-        for (let filled = period; filled < silent; filled *= 2) {
-          pcm.copyWithin(filled, 0, Math.min(filled, silent - filled));
+      wake() {
+        if (this.ctx && this.ctx.state !== 'running') {
+          try { this.ctx.resume().catch(() => {}); } catch (e) {}
         }
-        for (let i = silent; i < total; i++) pcm[i] = Math.round(32767 * 0.95 * alarmWave((i - silent) / rate));
-        return new Blob([buffer], { type: 'audio/wav' });
       },
 
-      start(remainingMs) {
-        this.alarmAt = remainingMs / 1000;
-        const oldUrl = this.url;
-        this.url = URL.createObjectURL(this.buildWav(this.alarmAt));
-        this.el.src = this.url;
-        if (oldUrl) URL.revokeObjectURL(oldUrl);
-        this.el.play().catch(() => {});
+      close() {
+        const ctx = this.ctx;
+        this.ctx = null;
+        this.ring = null;
+        if (ctx) { try { ctx.close().catch(() => {}); } catch (e) {} }
       },
 
-      stop() {
-        this.el.pause();
-        if (!this.url) return;
-        this.el.removeAttribute('src');
-        this.el.load();
-        URL.revokeObjectURL(this.url);
-        this.url = null;
+      makeBuffer(seconds, wave) {
+        const rate = this.ctx.sampleRate;
+        const buf = this.ctx.createBuffer(1, Math.round(rate * seconds), rate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = wave(i / rate);
+        return buf;
       },
 
-      isPlaying() { return !!this.url && !this.el.paused && !this.el.ended; },
+      schedule(remainingMs) {
+        this.open();
+        if (!this.ctx) return;
+        // 待ち時間中にブラウザが音声を休止しないよう、耳に聞こえない小さな低音を流し続ける
+        const hum = this.ctx.createBufferSource();
+        hum.buffer = this.makeBuffer(1, t => 0.001 * Math.sin(2 * Math.PI * 40 * t));
+        hum.loop = true;
+        hum.connect(this.ctx.destination);
+        hum.start();
+        this.ringIn(remainingMs / 1000);
+      },
 
-      // この音声自身がアラームを鳴らせる位置にいるか
-      willRingNow() { return !!this.url && (this.isPlaying() || this.el.ended) && this.el.currentTime >= this.alarmAt - 1; }
-    };
-    // 画面の更新処理が間引かれる状況でも、再生中の音声イベントで表示を更新する
-    bgAudio.el.addEventListener('timeupdate', () => tickTimer());
-    bgAudio.el.addEventListener('playing', () => syncMediaPosition());
-    bgAudio.el.addEventListener('ended', () => {
-      tickTimer();
-      if (!timer) { bgAudio.stop(); clearMediaSession(); }
-    });
+      ringIn(sec) {
+        if (this.ring) { this.ring.onended = null; this.ring.stop(); }
+        const ring = this.ctx.createBufferSource();
+        ring.buffer = this.makeBuffer(ALARM_LENGTH, alarmWave);
+        ring.connect(this.ctx.destination);
+        this.ringAt = this.ctx.currentTime + sec;
+        ring.start(this.ringAt);
+        ring.onended = () => {
+          if (this.ring !== ring) return;
+          tickTimer();
+          if (!timer) this.close();
+        };
+        this.ring = ring;
+      },
 
-    // iPhone向け: 音の扱いを指定（対応ブラウザのみ）
-    function applyAudioSession() {
-      try {
-        if (navigator.audioSession) navigator.audioSession.type = bgMode ? 'playback' : 'transient';
-      } catch (e) {}
-    }
+      // スリープなどで音声側の時計が止まっていた場合は、予約し直す
+      sync(remainingMs) {
+        if (!this.ctx) return;
+        if (this.ctx.state !== 'running') { this.wake(); return; }
+        const sec = remainingMs / 1000;
+        if (sec > 0.3 && Math.abs(this.ringAt - this.ctx.currentTime - sec) > 0.3) this.ringIn(sec);
+      },
 
-    // ---------- ロック画面・通知領域の表示 ----------
-    function setMediaTitle(title) {
-      if (!('mediaSession' in navigator) || !window.MediaMetadata) return;
-      const ms = navigator.mediaSession;
-      if (ms.metadata) {
-        if (ms.metadata.title !== title) ms.metadata.title = title;
-        return;
+      // 予約したアラームが時間どおりに鳴っているか
+      isRingingOnTime() {
+        return !!this.ring && this.ctx.state === 'running' && this.ctx.currentTime >= this.ringAt - 0.5;
+      },
+
+      // 予約が効かなかったときに、その場で鳴らす
+      async ringNow() {
+        const calledAt = Date.now();
+        try {
+          if (!this.ctx) this.open();
+          const ctx = this.ctx;
+          if (this.ring) { this.ring.onended = null; this.ring.stop(); this.ring = null; }
+          if (ctx.state !== 'running') await ctx.resume();
+          // 画面を開くまで再開できなかった場合など、遅すぎるときは鳴らさない
+          if (this.ctx !== ctx || timer || Date.now() - calledAt > LATE_ALARM_LIMIT_MS) return;
+          this.ringIn(0);
+        } catch (e) {}
       }
-      ms.metadata = new MediaMetadata({
-        title,
-        artist: 'レストタイマー',
-        album: 'Workout Log',
-        artwork: [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }]
-      });
-    }
-
-    function setupMediaActions() {
-      if (!('mediaSession' in navigator)) return;
-      const actions = {
-        play: resumeTimer,
-        pause: pauseTimer,
-        stop: stopTimer,
-        seekforward: () => addTimerSeconds(ADD_SECONDS)
-      };
-      Object.entries(actions).forEach(([name, fn]) => {
-        try { navigator.mediaSession.setActionHandler(name, () => fn()); } catch (e) {}
-      });
-    }
-
-    function syncMediaPosition() {
-      if (!timer || !bgAudio.url || !('mediaSession' in navigator)) return;
-      try {
-        const duration = timer.totalMs / 1000;
-        const position = Math.min(duration, Math.max(0, duration - getRemainingMs() / 1000));
-        navigator.mediaSession.setPositionState({ duration, position, playbackRate: 1 });
-        navigator.mediaSession.playbackState = timer.state === 'running' ? 'playing' : 'paused';
-      } catch (e) {}
-    }
-
-    function clearMediaSession() {
-      if (!('mediaSession' in navigator)) return;
-      try {
-        navigator.mediaSession.metadata = null;
-        navigator.mediaSession.playbackState = 'none';
-        navigator.mediaSession.setPositionState();
-      } catch (e) {}
-    }
+    };
 
     // ---------- 通知 ----------
     function canNotify() {
@@ -1549,22 +1495,11 @@
     }
 
     async function closeTimerNotification() {
-      lastNotifiedSec = null;
       if (!canNotify()) return;
       try {
         const reg = await navigator.serviceWorker.ready;
         (await reg.getNotifications({ tag: 'wt-timer' })).forEach(n => n.close());
       } catch (e) {}
-    }
-
-    // 音声プレーヤー側に残り時間が出ていないときだけ、通知で残り時間を知らせる
-    function updateProgressNotification() {
-      if (!document.hidden || !timer || timer.state !== 'running' || bgAudio.isPlaying()) return;
-      const sec = getRemainingSec();
-      if (sec === lastNotifiedSec) return;
-      lastNotifiedSec = sec;
-      const end = new Date(timer.endAt).toTimeString().slice(0, 8);
-      showTimerNotification(`残り ${formatClock(sec)}`, { body: `${end} にレスト終了`, silent: true });
     }
 
     async function requestNotifyPermission() {
@@ -1595,22 +1530,27 @@
       persistTimer();
       if (timerTicker) clearInterval(timerTicker);
       timerTicker = setInterval(tickTimer, 250);
-      unlockBeep();
-      if (bgMode) bgAudio.start(getRemainingMs());
+      alarmAudio.schedule(getRemainingMs());
       renderTimer();
-      syncMediaPosition();
     }
 
     function startTimer(sec) {
       idleSeconds = sec;
-      timer = { state: 'running', endAt: Date.now() + sec * 1000, remainingMs: sec * 1000, totalMs: sec * 1000 };
+      beginTimer(sec);
+    }
+
+    function beginTimer(sec) {
+      timer = { state: 'running', endAt: Date.now() + sec * 1000, remainingMs: sec * 1000 };
       closeTimerNotification();
       runTimer();
     }
 
     function addTimerSeconds(sec) {
-      if (!timer) return;
-      timer.totalMs += sec * 1000;
+      // 0:00 になった後に押したら、追加した秒数で動かし直す
+      if (!timer) {
+        if (timerFinished) beginTimer(sec);
+        return;
+      }
       if (timer.state === 'running') {
         timer.endAt += sec * 1000;
         runTimer();
@@ -1618,7 +1558,6 @@
         timer.remainingMs += sec * 1000;
         persistTimer();
         renderTimer();
-        syncMediaPosition();
       }
     }
 
@@ -1629,9 +1568,8 @@
       persistTimer();
       if (timerTicker) clearInterval(timerTicker);
       timerTicker = null;
-      bgAudio.el.pause();
+      alarmAudio.close();
       renderTimer();
-      syncMediaPosition();
     }
 
     function resumeTimer() {
@@ -1656,25 +1594,20 @@
     function stopTimer() {
       clearTimerState();
       timerFinished = false;
-      bgAudio.stop();
-      clearMediaSession();
+      alarmAudio.close();
       closeTimerNotification();
       renderTimer();
     }
 
     function finishTimer() {
       const lateMs = Date.now() - timer.endAt;
-      const ringing = bgAudio.willRingNow();
+      const ringing = alarmAudio.isRingingOnTime();
       clearTimerState();
       timerFinished = true;
       renderTimer();
 
-      if (ringing) {
-        setMediaTitle('レスト終了');
-      } else {
-        bgAudio.stop();
-        clearMediaSession();
-        if (lateMs < LATE_ALARM_LIMIT_MS) playBeep();
+      if (!ringing) {
+        if (lateMs < LATE_ALARM_LIMIT_MS) alarmAudio.ringNow(); else alarmAudio.close();
       }
       if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 100, 300, 100, 50, 100, 50, 100]);
       if (document.hidden) {
@@ -1685,8 +1618,8 @@
     function tickTimer() {
       if (!timer || timer.state !== 'running') return;
       if (getRemainingMs() <= 0) { finishTimer(); return; }
+      alarmAudio.sync(getRemainingMs());
       renderTimer();
-      updateProgressNotification();
     }
 
     function renderTimer() {
@@ -1698,7 +1631,8 @@
       display.classList.toggle('paused', !!timer && timer.state === 'paused');
 
       const paused = !!timer && timer.state === 'paused';
-      ['timerAddBtn', 'timerPauseBtn', 'timerStopBtn'].forEach(id => {
+      document.getElementById('timerAddBtn').disabled = !timer && !timerFinished;
+      ['timerPauseBtn', 'timerStopBtn'].forEach(id => {
         document.getElementById(id).disabled = !timer;
       });
       const pauseHtml = paused ? '<i class="fi fi-sr-play"></i>再開' : '<i class="fi fi-sr-pause"></i>一時停止';
@@ -1709,35 +1643,15 @@
       }
 
       document.title = timer ? `${paused ? '停止中' : '残り'} ${clock} | Workout` : (timerFinished ? 'レスト終了 | Workout' : 'Workout Tracker');
-      if (timer && bgAudio.url) setMediaTitle(`${paused ? '一時停止中 残り' : '残り'} ${clock}`);
     }
 
     function renderTimerOptions() {
-      document.getElementById('bgModeToggle').checked = bgMode;
-      document.getElementById('bgModeHint').textContent = bgMode
-        ? 'タイマー中は、他のアプリの音楽が止まります'
-        : '音楽は止まりませんが、画面ロック中は終了音が鳴らないことがあります';
       const askable = 'Notification' in window && 'serviceWorker' in navigator && Notification.permission === 'default';
-      document.getElementById('notifyBtn').classList.toggle('hidden', !askable);
-    }
-
-    function setBgMode(on) {
-      bgMode = on;
-      localStorage.setItem(BG_MODE_KEY, on ? 'on' : 'off');
-      applyAudioSession();
-      renderTimerOptions();
-      if (!on) {
-        bgAudio.stop();
-        clearMediaSession();
-      } else if (timer && timer.state === 'running') {
-        runTimer();
-      }
+      document.getElementById('notifyRow').classList.toggle('hidden', !askable);
     }
 
     // ページが再読み込みされても、動作中だったタイマーを引き継ぐ
     function restoreTimer() {
-      applyAudioSession();
-      setupMediaActions();
       renderTimerOptions();
       try { timer = JSON.parse(localStorage.getItem(TIMER_KEY)); } catch (e) { timer = null; }
       if (timer && timer.state === 'running') {
@@ -1749,8 +1663,7 @@
           // 音声は、画面に触れるまで再生できない（ブラウザの制限）
           document.addEventListener('click', () => {
             if (!timer || timer.state !== 'running') return;
-            unlockBeep();
-            if (bgMode && !bgAudio.isPlaying()) bgAudio.start(getRemainingMs());
+            if (!alarmAudio.ctx) alarmAudio.schedule(getRemainingMs());
           }, { once: true });
         }
       }
@@ -1759,7 +1672,7 @@
 
     // 画面に戻ってきたら、すぐに正しい時間へ更新する
     function onReturnToApp() {
-      if (document.hidden) { updateProgressNotification(); return; }
+      if (document.hidden) return;
       tickTimer();
       closeTimerNotification();
       updateSessionUI();

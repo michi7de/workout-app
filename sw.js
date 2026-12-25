@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workout-log-v4';
+const CACHE_NAME = 'workout-log-v5';
 const ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/badge-96.png'];
 
 self.addEventListener('install', (e) => {
